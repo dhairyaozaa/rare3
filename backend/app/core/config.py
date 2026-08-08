@@ -24,7 +24,12 @@ class Settings(BaseSettings):
     # CORS
     # NoDecode: accept a comma-separated string from .env (e.g. "a.com,b.com")
     # instead of requiring pydantic-settings to JSON-decode the list.
-    CORS_ORIGINS: Annotated[List[str], NoDecode] = ["http://localhost:5173", "http://localhost:3000"]
+    CORS_ORIGINS: Annotated[List[str], NoDecode] = [
+        "http://localhost:5173",
+        "http://localhost:3000",
+        # Live storefront deployed to GitHub Pages
+        "https://dhairyaozaa.github.io",
+    ]
 
     # Storage
     UPLOAD_DIR: str = "../uploads"

@@ -1,5 +1,10 @@
 name: Deploy to GitHub Pages
 
+# IMPORTANT: this workflow deploys with actions/deploy-pages, which requires
+# GitHub Pages to be enabled in the repo settings with Source = "GitHub Actions":
+#   https://github.com/dhairyaozaa/rare3/settings/pages
+# Without that, the deploy step fails with "Failed to create deployment (status: 404)".
+
 on:
   push:
     branches: [main, master]
@@ -19,12 +24,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
           cache-dependency-path: frontend/package-lock.json
 
@@ -38,8 +43,14 @@ jobs:
         env:
           VITE_API_URL: https://quench-preteen-catalyze.ngrok-free.dev
 
+      # GitHub Pages has no SPA rewrite: any deep link (e.g. /rare3/shop) would
+      # 404. Serving index.html as 404.html makes the router take over instead.
+      - name: Add SPA fallback for GitHub Pages
+        working-directory: frontend
+        run: cp dist/index.html dist/404.html
+
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: frontend/dist
 
@@ -52,4 +63,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

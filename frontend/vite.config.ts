@@ -5,7 +5,10 @@ import { defineConfig } from "vite";
 
 const apiTarget = process.env.VITE_API_TARGET || "http://localhost:8000";
 
+// GitHub Pages serves this project at https://dhairyaozaa.github.io/rare3/,
+// so built assets must be prefixed with "/rare3/". The dev server is unaffected.
 export default defineConfig({
+  base: "/rare3/",
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {

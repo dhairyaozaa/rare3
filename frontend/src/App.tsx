@@ -33,7 +33,16 @@ function Protected({ children, admin = false }: { children: ReactNode; admin?: b
       </div>
     );
   }
-  if (!user) return <Navigate to={`/login?next=${encodeURIComponent(window.location.pathname)}`} replace />;
+  if (!user) {
+    // Router paths are relative to the basename (e.g. "/rare3" on GitHub
+    // Pages), so strip it before putting the redirect target into the URL.
+    const basename = import.meta.env.BASE_URL.replace(/\/$/, "");
+    const next =
+      basename && window.location.pathname.startsWith(basename)
+        ? window.location.pathname.slice(basename.length) || "/"
+        : window.location.pathname;
+    return <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />;
+  }
   if (admin && !isAdmin) return <Navigate to="/" replace />;
   return <>{children}</>;
 }

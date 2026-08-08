@@ -11,7 +11,9 @@ import "./index.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <BrowserRouter>
+    {/* BASE_URL is "/" in dev and "/rare3/" in the GitHub Pages build, so
+        client-side routes work under the deployed subpath. */}
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <ThemeProvider>
         <ToastProvider>
           <AuthProvider>
