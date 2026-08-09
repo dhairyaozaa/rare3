@@ -27,8 +27,12 @@ class Settings(BaseSettings):
     CORS_ORIGINS: Annotated[List[str], NoDecode] = [
         "http://localhost:5173",
         "http://localhost:3000",
+        "http://127.0.0.1:5173",
         # Live storefront deployed to GitHub Pages
         "https://dhairyaozaa.github.io",
+        # ngrok tunnels (wildcard for dev convenience)
+        "https://*.ngrok-free.app",
+        "https://*.ngrok.io",
     ]
 
     # Storage

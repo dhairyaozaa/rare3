@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
 const apiTarget = process.env.VITE_API_TARGET || "http://localhost:8000";
+const ngrokUrl = process.env.VITE_NGROK_URL;
 
 // GitHub Pages serves this project at https://dhairyaozaa.github.io/rare3/,
 // so built assets must be prefixed with "/rare3/". The dev server is unaffected.
@@ -17,6 +18,7 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    host: "0.0.0.0", // Allow external access for ngrok
     proxy: {
       "/api": { target: apiTarget, changeOrigin: true },
       "/uploads": { target: apiTarget, changeOrigin: true },

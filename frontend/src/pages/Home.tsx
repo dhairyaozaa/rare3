@@ -75,26 +75,26 @@ export function Home() {
       <Hero home={home} />
 
       {/* USP strip */}
-      <section className="container-x -mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+      <section className="container-x -mt-4 sm:-mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
         {USPS.map((u, i) => (
           <motion.div
             key={u.title}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: i * 0.08 }}            className="card group flex items-start gap-3 p-4 sm:p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-lift"
+            transition={{ delay: i * 0.08 }}            className="card group flex items-start gap-3 p-4 sm:p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lift"
           >
-            <span className="text-2xl transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-125">{u.icon}</span>
+            <span className="text-3xl sm:text-2xl transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-125">{u.icon}</span>
             <div className="min-w-0 flex-1">
-              <h3 className="text-sm font-bold leading-snug">{u.title}</h3>
-              <p className="mt-0.5 text-xs leading-relaxed text-ink/60 dark:text-cream/60 line-clamp-3">{u.body}</p>
+              <h3 className="text-base sm:text-sm font-bold leading-snug">{u.title}</h3>
+              <p className="mt-1 text-sm sm:text-xs leading-relaxed text-ink/70 dark:text-cream/70 line-clamp-3">{u.body}</p>
             </div>
           </motion.div>
         ))}
       </section>
 
       {/* marquee band */}
-      <section className="mt-10 overflow-hidden border-y border-leaf/20 bg-mint/70 py-2.5 sm:mt-14 sm:py-3 dark:border-cream/10 dark:bg-forest">
+      <section className="mt-8 sm:mt-10 overflow-hidden border-y border-leaf/20 bg-mint/70 py-2.5 sm:py-3 dark:border-cream/10 dark:bg-forest">
         <div className="animate-marquee flex w-max">
           {[...MARQUEE_WORDS, ...MARQUEE_WORDS].map((t, i) => (
             <span key={i} className="flex items-center gap-2 px-4 text-[10px] font-bold uppercase tracking-[0.2em] sm:gap-3 sm:px-6 sm:text-xs sm:tracking-[0.3em] text-leaf/80 dark:text-mint/60">
@@ -292,17 +292,17 @@ function Hero({ home }: { home: HomeProducts | null }) {
             Strong, elegant plates, bowls, containers and trays pressed from pure sugarcane pulp.
             Compostable at end of life, beautiful at every meal in between.
           </motion.p>
-          <motion.div variants={heroItem} className="mt-4 flex flex-wrap gap-2 sm:mt-8 sm:gap-3">
-            <Link to="/shop"><Button variant="amber" className="px-4 py-2 text-xs sm:px-7 sm:py-3 sm:text-base">Shop the collection</Button></Link>
-            <Link to="/about"><Button variant="outline" className="border-cream/40 text-cream text-xs sm:text-sm hover:bg-cream hover:text-forest-deep">Why Rare3</Button></Link>
+          <motion.div variants={heroItem} className="mt-5 flex flex-wrap gap-3 sm:mt-8 sm:gap-3">
+            <Link to="/shop"><Button variant="amber" className="px-5 py-2.5 text-sm sm:px-7 sm:py-3 sm:text-base">Shop the collection</Button></Link>
+            <Link to="/about"><Button variant="outline" className="border-cream/40 text-cream text-sm hover:bg-cream hover:text-forest-deep">Why Rare3</Button></Link>
           </motion.div>
-          <motion.div variants={heroItem} className="mt-6 flex gap-4 text-center sm:mt-10 sm:gap-8">
+          <motion.div variants={heroItem} className="mt-6 flex gap-6 text-center sm:mt-10 sm:gap-8">
             {HERO_STATS.map((s) => (
               <div key={s.label}>
-                <p className="font-display text-lg font-bold text-amber sm:text-xl md:text-2xl">
+                <p className="font-display text-xl font-bold text-amber sm:text-xl md:text-2xl">
                   <CountUp to={s.to} suffix={s.suffix} />
                 </p>
-                <p className="text-[10px] uppercase tracking-wide text-cream/55 sm:text-xs">{s.label}</p>
+                <p className="text-xs uppercase tracking-wide text-cream/65 sm:text-xs">{s.label}</p>
               </div>
             ))}
           </motion.div>

@@ -168,108 +168,35 @@ def seed_products(db: Session) -> list[Product]:
 
     terraline = Brand(name="TerraLine", slug="terraline", description="Everyday compostable tableware for home and café.")
     verde = Brand(name="Verde", slug="verde", description="Premium plant-based tableware for restaurants and events.")
-    b2b = Brand(name="Rare3 B2B", slug="rare3-b2b", description="Bulk foodservice solutions for businesses.")
-    db.add_all([terraline, verde, b2b])
+    db.add_all([terraline, verde])
+    db.flush()
 
-    tableware = _cat("Tableware", "tableware", "Plates, bowls and serving essentials for every table.", sort=1)
-    on_the_go = _cat("On the Go", "on-the-go", "Takeaway heroes for busy kitchens and delivery.", sort=2)
-    foodservice = _cat("Foodservice", "foodservice", "High-volume trays built for cafeterias and catering.", sort=3)
-    drinkware = _cat("Drinkware", "drinkware", "Cups, glasses and lids for every pour.", sort=4)
-    db.add_all([tableware, on_the_go, foodservice, drinkware])
-    db.flush()  # assign parent ids before creating children
-
-    plates = _cat("Plates", "plates", "Strong, elegant plates from 6\" to 12\".", parent=tableware, sort=1)
-    bowls = _cat("Bowls", "bowls", "Soups, salads, noodles and burrito bowls.", parent=tableware, sort=2)
-    containers = _cat("Takeaway Containers", "containers", "Leak-resistant containers with lids.", parent=on_the_go, sort=1)
-    clamshells = _cat("Clamshells", "clamshells", "Hinged boxes for burgers, wraps and meals.", parent=on_the_go, sort=2)
-    dip_cups = _cat("Dip Cups & Small Cups", "dip-cups", "Sauce cups and petite cups.", parent=on_the_go, sort=3)
-    trays = _cat("Trays", "trays", "Café and serving trays in every size.", parent=foodservice, sort=1)
-    meal_trays = _cat("Meal Trays", "meal-trays", "Compartment meal trays and lids.", parent=foodservice, sort=2)
-    glasses = _cat("Glasses & Lids", "glasses-lids", "Bagasse glasses and cup lids.", parent=drinkware, sort=1)
-    db.add_all([plates, bowls, containers, clamshells, dip_cups, trays, meal_trays, glasses])
+    # Only create a few categories for dummy products
+    plates = _cat("Plates", "plates", "Strong, elegant plates for every table.", sort=1)
+    bowls = _cat("Bowls", "bowls", "Soups, salads, noodles and burrito bowls.", sort=2)
+    containers = _cat("Containers", "containers", "Leak-resistant containers with lids.", sort=3)
+    cups = _cat("Cups", "cups", "Cups and glasses for every pour.", sort=4)
+    db.add_all([plates, bowls, containers, cups])
     db.flush()
 
     products: list[Product] = []
     add = products.append
 
-    # ---------------- PLATES ----------------
-    add(_p("Meadow 6\" Everyday Plate", plates, terraline, 850, 2000, 6.0, "Ø 155 mm · 15.9 mm high", discount=15, bestseller=True, short="Compact 6\" plate in a 2000-piece bulk box — perfect for snacks and side servings."))
-    add(_p("Meadow 7\" Everyday Plate", plates, terraline, 780, 1000, 8.5, "Ø 180 mm · 17.4 mm high", discount=10, stock=1200))
-    add(_p("Meadow 7\" QSR Plate", plates, terraline, 760, 1000, 8.5, "Ø 153 mm · 20 mm high", trending=True))
-    add(_p("Grove 9\" Dinner Plate", plates, terraline, 840, 500, 13.5, "Ø 220 mm · 18 mm high", discount=10, bestseller=True))
-    add(_p("Pavilion 10\" Serving Plate", plates, verde, 1250, 500, 16.5, "Ø 250 mm · 22 mm high", featured=True))
-    add(_p("Summit 12\" Party Plate", plates, verde, 2150, 500, 26.0, "Ø 295 mm · 25 mm high", discount=20, featured=True))
-    add(_p("Summit 12\" Extra-Duty Plate", plates, verde, 2350, 500, 24.0, "Ø 295 mm · 25 mm high"))
-    add(_p("TriCell 9\" 3-Compartment Plate", plates, b2b, 980, 500, 15.0, "Ø 225 mm · 22 mm high", bestseller=True))
-    add(_p("RoundTable 10\" 3CP Plate", plates, b2b, 1350, 500, 20.0, "Ø 257 mm · 23 mm high"))
-    add(_p("QuadCell 11\" 4-Compartment Plate", plates, b2b, 1650, 500, 25.5, "Ø 273 mm · 28.5 mm high", trending=True))
+    # ---------------- DUMMY PLATES ----------------
+    add(_p("Classic 9\" Dinner Plate", plates, terraline, 840, 500, 13.5, "Ø 220 mm · 18 mm high", bestseller=True, short="Our most popular plate — sturdy 9-inch dinner plate for everyday use."))
+    add(_p("Party 12\" Serving Plate", plates, verde, 2150, 500, 26.0, "Ø 295 mm · 25 mm high", featured=True, discount=15, short="Large 12-inch plate perfect for parties and catering events."))
+    add(_p("Kids 6\" Snack Plate", plates, terraline, 650, 1000, 6.0, "Ø 155 mm · 15 mm high", short="Small 6-inch plate ideal for snacks and kids' meals."))
 
-    # ---------------- BOWLS ----------------
-    add(_p("Petit 90 ml Sauce Bowl", bowls, terraline, 1180, 2000, 4.0, "Square · 25 mm high", discount=10))
-    add(_p("Dona 150 ml Square Bowl", bowls, terraline, 1350, 3000, 4.5, "Square · 25 mm high", trending=True))
-    add(_p("Willow 6 oz Soup Bowl", bowls, terraline, 990, 1500, 4.8, "Ø 93.5 mm · 45 mm high", bestseller=True))
-    add(_p("Willow 7 oz Soup Bowl", bowls, terraline, 720, 1000, 6.0, "Ø 105 mm · 43.6 mm high"))
-    add(_p("Willow 8 oz Soup Bowl", bowls, terraline, 830, 1000, 7.0, "Ø 115 mm · 51.6 mm high", discount=12))
-    add(_p("Cove 12 oz (340 ml) Bowl", bowls, terraline, 1050, 2000, 7.5, "Ø 135 mm · 56 mm high", bestseller=True))
-    add(_p("Cove 12 oz (360 ml) Bowl", bowls, terraline, 1080, 1000, 8.5, "Ø 150 mm · 56 mm high"))
-    add(_p("Duna 16 oz Salad Bowl", bowls, verde, 1350, 1000, 11.0, "Ø 146 mm · 56 mm high", featured=True))
-    add(_p("Ember 28 oz Burrito Bowl", bowls, verde, 2450, 600, 22.0, "Oval · 235 × 170 mm", featured=True))
-    add(_p("Sip 12 oz Flat Lid", bowls, terraline, 480, 2000, 5.0, "Fits 12 oz bowls", short="Flat PET lid engineered to pair with Cove 12 oz bowls."))
+    # ---------------- DUMMY BOWLS ----------------
+    add(_p("Soup Bowl 12 oz", bowls, terraline, 990, 1000, 7.5, "Ø 135 mm · 56 mm high", trending=True, short="Perfect for soups, ramen, and hot meals."))
+    add(_p("Salad Bowl 16 oz", bowls, verde, 1350, 1000, 11.0, "Ø 146 mm · 56 mm high", featured=True, short="Large salad bowl for fresh greens and grain bowls."))
 
-    # ---------------- CONTAINERS ----------------
-    add(_p("Orbit 500 ml Oval Container", containers, b2b, 1450, 1000, 15.5, "235 × 129 × 42 mm", bestseller=True))
-    add(_p("Orbit 500 ml Oval Lid", containers, b2b, 1050, 1000, 12.0, "235 × 129 × 10.6 mm"))
-    add(_p("Cargo 750 ml Rectangular Container", containers, b2b, 1620, 1000, 18.0, "175 × 155 × 54 mm", trending=True))
-    add(_p("Cargo 750 ml Rectangular Lid", containers, b2b, 1150, 1000, 12.0, "175 × 155 × 10.6 mm"))
-    add(_p("Halo 500 ml Round Takeaway", containers, terraline, 1280, 1000, 13.0, "Ø 159 mm · 47 mm high", discount=10, bestseller=True))
-    add(_p("Halo 750 ml Round Takeaway", containers, terraline, 1420, 1000, 15.0, "Ø 159 mm · 67.5 mm high"))
-    add(_p("Halo Common Lid (500/750 ml)", containers, terraline, 820, 1000, 9.0, "Ø 164 mm · 12.5 mm high"))
+    # ---------------- DUMMY CONTAINERS ----------------
+    add(_p("Takeaway Container 500 ml", containers, terraline, 1280, 1000, 13.0, "Ø 159 mm · 47 mm high", bestseller=True, discount=10, short="Round takeaway container with secure lid."))
+    add(_p("Food Box 750 ml", containers, terraline, 1420, 1000, 15.0, "Ø 159 mm · 67 mm high", short="Deep container for larger portions and meal prep."))
 
-    # ---------------- CLAMSHELLS ----------------
-    add(_p("Hinge 6×6 Clamshell", clamshells, b2b, 1880, 500, 20.0, "307 × 142 × 40 mm", bestseller=True, short="Hinged 6×6 box ideal for burgers and brunch plates."))
-    add(_p("Hinge 9×6 Clamshell", clamshells, b2b, 2450, 250, 30.0, "284 × 230 × 40 mm"))
-    add(_p("Quad 8×8 3CP Clamshell", clamshells, b2b, 2050, 200, 38.0, "205 × 205 × 40 mm", trending=True))
-    add(_p("Hinge 9×9 Clamshell", clamshells, verde, 2980, 200, 43.0, "466 × 216 × 51.7 mm"))
-    add(_p("Tri 9×9 3CP Clamshell", clamshells, verde, 3050, 200, 44.0, "232 × 228 × 51.7 mm", featured=True))
-    add(_p("Duo 10×6 2CP Clamshell", clamshells, b2b, 2380, 250, 30.0, "250 × 160 × 40 mm"))
-
-    # ---------------- DIP CUPS ----------------
-    add(_p("SipDip 1 oz Sauce Cup", dip_cups, terraline, 1450, 5000, 1.8, "457 × 365 × 504 mm (pack)", discount=15, bestseller=True))
-    add(_p("SipDip 2 oz Sauce Cup", dip_cups, terraline, 1520, 5000, 2.3, "457 × 365 × 504 mm (pack)"))
-    add(_p("SipDip Bagasse Lid (1/2 oz)", dip_cups, terraline, 1250, 5000, 1.6, "505 × 410 × 504 mm (pack)"))
-    add(_p("Sip 4 oz (110 ml) Cup", dip_cups, terraline, 1850, 3000, 3.8, "Ø 80 mm · 60 mm high"))
-    add(_p("Sip 4 oz Paper Lid", dip_cups, terraline, 760, 2000, 2.2, "Ø 80 mm · 17 mm high"))
-
-    # ---------------- TRAYS ----------------
-    add(_p("GridLine 1D Café Tray", trays, terraline, 980, 1000, 8.5, "136 × 136 × 22.5 mm", bestseller=True))
-    add(_p("GridLine 2D Café Tray", trays, terraline, 1080, 1000, 12.0, "210 × 135 × 22.4 mm"))
-    add(_p("GridLine 3D Serving Tray", trays, terraline, 1250, 1000, 16.0, "220 × 140 × 25 mm", trending=True))
-    add(_p("GridLine 4D Serving Tray", trays, terraline, 1450, 500, 20.0, "245 × 180 × 30 mm"))
-    add(_p("Ridge 230 ml Oval Tray", trays, terraline, 950, 2000, 9.0, "220 × 84 × 25 mm"))
-    add(_p("Boat 245 Food Boat Tray", trays, b2b, 1080, 1000, 9.5, "245 × 160 × 23 mm", discount=10))
-    add(_p("Savor 7\" Square Smart Tray", trays, terraline, 890, 1500, 7.0, "136 × 136 × 22.5 mm"))
-
-    # ---------------- MEAL TRAYS ----------------
-    add(_p("Trio 3CP Meal Tray (B2B)", meal_trays, b2b, 2350, 500, 28.0, "243 × 197 × 34 mm", bestseller=True))
-    add(_p("Trio 3CP Meal Tray Lid", meal_trays, b2b, 1750, 500, 21.0, "243 × 197 × 15.3 mm"))
-    add(_p("Quartet 4CP Meal Tray", meal_trays, b2b, 2550, 500, 30.0, "280 × 216 × 34 mm", trending=True))
-    add(_p("Quartet 4CP Meal Tray Lid", meal_trays, b2b, 2150, 500, 26.0, "280 × 216 × 14.1 mm"))
-    add(_p("Quintet 5CP Meal Tray", meal_trays, b2b, 2850, 500, 34.0, "280 × 216 × 34.6 mm"))
-    add(_p("Quintet 5CP Meal Tray Lid", meal_trays, b2b, 2050, 500, 25.0, "280 × 216 × 5.6 mm"))
-    add(_p("Scholarly 5CP School Meal Tray", meal_trays, b2b, 2350, 500, 23.0, "264 × 213 × 25 mm"))
-    add(_p("Sextet 6CP Meal Tray", meal_trays, b2b, 3050, 250, 38.0, "296 × 219.5 × 36 mm"))
-    add(_p("Heptad 7CP Meal Tray", meal_trays, b2b, 3650, 250, 47.0, "340 × 240 × 30 mm", featured=True))
-    add(_p("Octet 8CP Meal Tray (B2B)", meal_trays, b2b, 3150, 500, 40.0, "287 × 231 × 33.5 mm"))
-    add(_p("Octet 8CP Meal Tray Lid", meal_trays, b2b, 2250, 500, 27.0, "287 × 231 × 14.7 mm"))
-
-    # ---------------- GLASSES & LIDS ----------------
-    add(_p("CupCap 80 mm Cup Lid", glasses, terraline, 1480, 2000, 4.0, "Ø 80 mm"))
-    add(_p("CupCap 80 mm Flat Lid", glasses, terraline, 1350, 2000, 3.6, "Ø 80 mm · flat"))
-    add(_p("CupCap 90 mm Cup Lid", glasses, terraline, 1550, 2000, 5.0, "Ø 90 mm"))
-    add(_p("CupCap 90 mm Flat Lid", glasses, terraline, 1420, 2000, 4.4, "Ø 90 mm · flat"))
-    add(_p("ClearGreen 55 ml Shot Glass", glasses, terraline, 1680, 4000, 2.0, "Ø 45 mm · 55 ml", discount=10))
-    add(_p("ClearGreen 120 ml Cup", glasses, terraline, 1720, 4000, 4.0, "Ø 45 mm · 120 ml", bestseller=True))
-    add(_p("Spring 250 ml Cup", glasses, verde, 1980, 1000, 8.75, "Ø 75 mm · 250 ml", featured=True))
+    # ---------------- DUMMY CUPS ----------------
+    add(_p("Cold Drink Cup 250 ml", cups, verde, 1980, 1000, 8.75, "Ø 75 mm · 250 ml", featured=True, short="Eco-friendly cup for cold beverages and smoothies."))
 
     # Build inventory + images
     upload_root = Path(__file__).resolve().parents[2] / "uploads" / "products"
@@ -333,25 +260,33 @@ def seed_reviews(db: Session, products: list[Product]) -> None:
     admin = db.query(User).filter(User.role == "admin").first()
     if not demo or not admin:
         return
-    samples = [
-        (0, 5, "Rock solid for events", "Used these for a 300-cover catered dinner — zero warping, zero leaks. Guests kept asking where the plates were from."),
-        (1, 4, "Genuinely premium feel", "Surprisingly sturdy for a disposable. The finish is smooth and the oil barrier actually works."),
-        (2, 5, "Our café standard now", "We switched all takeaway to these bowls. Hot ramen for 20 minutes, no sag, no complaints."),
-        (3, 4, "Great for delivery", "Lids click on securely. Cold food stays cold and nothing leaks in transit."),
-        (4, 5, "Compostable and beautiful", "Love that we can tell customers it's 100% bagasse. Presentation is a big upgrade over plastic."),
+    # Create reviews ensuring unique product_id + user_id combinations
+    review_data = [
+        (0, demo.id, 5, "Rock solid for events", "Used these for a 300-cover catered dinner — zero warping, zero leaks. Guests kept asking where the plates were from."),
+        (1, admin.id, 4, "Genuinely premium feel", "Surprisingly sturdy for a disposable. The finish is smooth and the oil barrier actually works."),
+        (2, demo.id, 5, "Our café standard now", "We switched all takeaway to these bowls. Hot ramen for 20 minutes, no sag, no complaints."),
+        (3, admin.id, 4, "Great for delivery", "Lids click on securely. Cold food stays cold and nothing leaks in transit."),
+        (4, demo.id, 5, "Compostable and beautiful", "Love that we can tell customers it's 100% bagasse. Presentation is a big upgrade over plastic."),
     ]
-    for i, (offset, rating, title, body) in enumerate(samples):
-        product = products[(i * 7 + offset) % len(products)]
-        db.add(
-            Review(
-                product_id=product.id,
-                user_id=(demo.id if i % 2 == 0 else admin.id),
-                rating=rating,
-                title=title,
-                body=body,
-                is_approved=True,
-            )
-        )
+    for product_idx, user_id, rating, title, body in review_data:
+        if product_idx < len(products):
+            product = products[product_idx]
+            # Check if this user already reviewed this product
+            existing = db.query(Review).filter(
+                Review.product_id == product.id,
+                Review.user_id == user_id
+            ).first()
+            if not existing:
+                db.add(
+                    Review(
+                        product_id=product.id,
+                        user_id=user_id,
+                        rating=rating,
+                        title=title,
+                        body=body,
+                        is_approved=True,
+                    )
+                )
     db.commit()
     # recompute ratings
     from app.api.v1.reviews import _recompute_rating

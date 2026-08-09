@@ -304,6 +304,10 @@
       padding-left: 1rem;
       padding-right: 1rem;
     }
+    /* Improve card readability on mobile */
+    .card {
+      border-radius: 1rem;
+    }
   }
 
   /* Extra small screens */
