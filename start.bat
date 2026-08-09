@@ -182,13 +182,19 @@ if errorlevel 1 (
   echo   https://ngrok.com/download to fix this.
 ) else (
   echo.
-  echo   Starting ngrok tunnel to the API (port 8000) ...
+  echo   Starting ngrok tunnel to the API - port 8000 ...
   echo   This brings the deployed GitHub Pages store back online.
-  start "Rare3 ngrok (API :8000)" cmd /c "chcp 65001 >nul & ngrok http 8000 --url=%NGROK_API_DOMAIN%"
+  start "Rare3 ngrok - API :8000" cmd /c "chcp 65001 >nul & ngrok http 8000 --url=%NGROK_API_DOMAIN%"
+  call :fetch_api_tunnel
+)
+
+REM The storefront tunnel is started only after the API tunnel is confirmed
+REM online, so the API tunnel always owns the static domain - no race.
+if defined NGROK_API_URL (
   echo.
-  echo   Starting ngrok tunnel to the storefront (port 5173) - best effort.
-  start "Rare3 ngrok (store :5173)" cmd /c "chcp 65001 >nul & ngrok http 5173"
-  call :fetch_tunnel_urls
+  echo   Starting ngrok tunnel to the storefront - port 5173, best effort.
+  start "Rare3 ngrok - store :5173" cmd /c "chcp 65001 >nul & ngrok http 5173"
+  call :fetch_store_tunnel
 )
 
 echo.
@@ -239,21 +245,33 @@ exit /b 0
 REM ---- Helper: fetch the ngrok public URL from its local API -----
 REM Retries until the tunnel is live - the local API can answer a moment
 REM before the tunnel entry is registered - for up to ~45 seconds.
-:fetch_tunnel_urls
+:fetch_api_tunnel
 if not defined CURL exit /b 0
 set /a TRIES=0
-:fetch_tunnel_wait
+:fetch_api_wait
 set /a TRIES+=1
 if %TRIES% gtr 25 exit /b 0
 %CURL% -s -o nul http://127.0.0.1:4040/api/tunnels
 if not errorlevel 1 (
   for /f "usebackq delims=" %%U in (`powershell -NoProfile -Command "@((Invoke-RestMethod http://127.0.0.1:4040/api/tunnels).tunnels).Where({$_.config.addr -eq 'http://localhost:8000'})[0].public_url"`) do set "NGROK_API_URL=%%U"
-  for /f "usebackq delims=" %%U in (`powershell -NoProfile -Command "@((Invoke-RestMethod http://127.0.0.1:4040/api/tunnels).tunnels).Where({$_.config.addr -eq 'http://localhost:5173'})[0].public_url"`) do set "NGROK_STORE_URL=%%U"
   if defined NGROK_API_URL exit /b 0
+)
+ping -n 2 127.0.0.1 >nul
+goto fetch_api_wait
+
+:fetch_store_tunnel
+if not defined CURL exit /b 0
+set /a TRIES=0
+:fetch_store_wait
+set /a TRIES+=1
+if %TRIES% gtr 15 exit /b 0
+%CURL% -s -o nul http://127.0.0.1:4040/api/tunnels
+if not errorlevel 1 (
+  for /f "usebackq delims=" %%U in (`powershell -NoProfile -Command "@((Invoke-RestMethod http://127.0.0.1:4040/api/tunnels).tunnels).Where({$_.config.addr -eq 'http://localhost:5173'})[0].public_url"`) do set "NGROK_STORE_URL=%%U"
   if defined NGROK_STORE_URL exit /b 0
 )
 ping -n 2 127.0.0.1 >nul
-goto fetch_tunnel_wait
+goto fetch_store_wait
 
 REM ---- Helper: returns errorlevel 0 when the URL answers --------
 :ping

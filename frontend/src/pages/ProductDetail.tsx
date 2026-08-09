@@ -52,8 +52,10 @@ export function ProductDetail() {
   }, [product]);
 
   const images = useMemo(() => {
-    const urls = product ? product.images.map((i) => assetUrl(i.url) ?? "").filter(Boolean) : [];
-    return urls.length ? urls : product?.primary_image ? [assetUrl(product.primary_image) ?? ""] : [];
+    const urls = product ? product.images.map((i) => assetUrl(i.url)).filter((u): u is string => !!u) : [];
+    if (urls.length) return urls;
+    const primary = product?.primary_image ? assetUrl(product.primary_image) : undefined;
+    return primary ? [primary] : [];
   }, [product]);
 
   if (loading) {
