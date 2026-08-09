@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { adminApi, catalogApi, uploadsApi } from "@/api";
-import { errorMessage } from "@/api/client";
+import { assetUrl, errorMessage } from "@/api/client";
 import type { Product } from "@/api/types";
 import { Badge, Button, EmptyState, Field, Input, Modal, Select, Skeleton, Spinner, Textarea } from "@/components/ui";
 import { useToast } from "@/context/ToastContext";
@@ -81,7 +81,7 @@ export function AdminProducts() {
             <div key={p.id} className="card overflow-hidden">
               <div className="relative aspect-[4/3] bg-mint dark:bg-forest">
                 {p.primary_image ? (
-                  <img src={p.primary_image} alt={p.name} className="h-full w-full object-cover" />
+                  <img src={assetUrl(p.primary_image)} alt={p.name} className="h-full w-full object-cover" />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center font-display text-3xl text-leaf/40">{p.name.slice(0, 1)}</div>
                 )}
@@ -287,7 +287,7 @@ function ProductForm({ product, onClose, onSaved }: { product: Product | null; o
             <div className="flex flex-wrap gap-3">
               {images.map((img) => (
                 <div key={img.url} className="group relative h-24 w-24 overflow-hidden rounded-xl border border-ink/10 dark:border-cream/15">
-                  <img src={img.url} alt="" className="h-full w-full object-cover" />
+                  <img src={assetUrl(img.url)} alt="" className="h-full w-full object-cover" />
                   <button
                     type="button"
                     onClick={() => removeImage(img)}

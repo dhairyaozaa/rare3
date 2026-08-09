@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { catalogApi, reviewsApi } from "@/api";
-import { errorMessage } from "@/api/client";
+import { assetUrl, errorMessage } from "@/api/client";
 import type { Product, Review } from "@/api/types";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ProductGrid } from "@/components/product/ProductGrid";
@@ -52,8 +52,8 @@ export function ProductDetail() {
   }, [product]);
 
   const images = useMemo(() => {
-    const urls = product ? product.images.map((i) => i.url) : [];
-    return urls.length ? urls : product?.primary_image ? [product.primary_image] : [];
+    const urls = product ? product.images.map((i) => assetUrl(i.url) ?? "").filter(Boolean) : [];
+    return urls.length ? urls : product?.primary_image ? [assetUrl(product.primary_image) ?? ""] : [];
   }, [product]);
 
   if (loading) {

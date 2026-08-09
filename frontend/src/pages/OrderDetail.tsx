@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { ordersApi } from "@/api";
-import { errorMessage } from "@/api/client";
+import { assetUrl, errorMessage } from "@/api/client";
 import type { Order } from "@/api/types";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Badge, Button, EmptyState, Skeleton } from "@/components/ui";
@@ -94,7 +94,7 @@ export function OrderDetail() {
             {order.items.map((i) => (
               <div key={i.product_id} className="flex items-center gap-4 p-3">
                 <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-ink/10 dark:border-cream/15">
-                  {i.product_image ? <img src={i.product_image} alt={i.product_name} className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center bg-mint text-sm dark:bg-forest">{i.product_name.slice(0, 1)}</div>}
+                  {i.product_image ? <img src={assetUrl(i.product_image)} alt={i.product_name} className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center bg-mint text-sm dark:bg-forest">{i.product_name.slice(0, 1)}</div>}
                 </div>
                 <div className="flex-1">
                   <p className="text-sm font-semibold">{i.product_name}</p>

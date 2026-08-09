@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 
 import { catalogApi } from "@/api";
+import { assetUrl } from "@/api/client";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -111,7 +112,7 @@ export function Navbar() {
                       }}
                       className="flex items-center gap-3 px-4 py-2.5 transition hover:bg-mint dark:hover:bg-cream/10"
                     >
-                      <img src={p.primary_image ?? ""} alt="" className="h-10 w-10 rounded-lg object-cover" />
+                      <img src={assetUrl(p.primary_image) ?? ""} alt="" className="h-10 w-10 rounded-lg object-cover" />
                       <span className="flex-1 text-sm font-medium">{p.name}</span>
                       <span className="text-sm font-bold text-forest dark:text-amber">₹{p.final_price.toLocaleString("en-IN")}</span>
                     </Link>

@@ -13,11 +13,12 @@ from app.api.deps import get_current_user
 from app.core.database import get_db, utcnow
 from app.core.security import (
     REFRESH_COOKIE_NAME,
+    clear_refresh_cookie_header,
     create_access_token,
     create_refresh_token,
     decode_token,
     hash_password,
-    refresh_cookie_kwargs,
+    refresh_cookie_header,
     verify_password,
 )
 from app.models.user import PasswordResetToken, User
@@ -42,7 +43,10 @@ Db = Annotated[Session, Depends(get_db)]
 def _token_response(user: User, response: Response) -> TokenOut:
     access = create_access_token(str(user.id))
     refresh = create_refresh_token(str(user.id))
-    response.set_cookie(value=refresh, **refresh_cookie_kwargs())
+    # Raw header (not response.set_cookie) so the CHIPS `Partitioned` attribute
+    # survives — required for the refresh cookie to work cross-site from the
+    # GitHub Pages storefront. See security.refresh_cookie_header.
+    response.raw_headers.append((b"set-cookie", refresh_cookie_header(refresh).encode("latin-1")))
     return TokenOut(access_token=access, user=UserOut.model_validate(user))
 
 
@@ -88,7 +92,7 @@ def refresh(payload: RefreshIn, request: Request, response: Response, db: Db):
 
 @router.post("/logout")
 def logout(response: Response):
-    response.delete_cookie(REFRESH_COOKIE_NAME, path="/api/v1/auth")
+    response.raw_headers.append((b"set-cookie", clear_refresh_cookie_header().encode("latin-1")))
     return Message(message="Logged out")
 
 

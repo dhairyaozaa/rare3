@@ -41,7 +41,10 @@ jobs:
         working-directory: frontend
         run: npm run build
         env:
-          VITE_API_URL: https://quench-preteen-catalyze.ngrok-free.dev
+          # Must be the full API base: the client appends paths like
+          # /products/home and /categories to it (the backend serves them
+          # under /api/v1, which is the client's default base when unset).
+          VITE_API_URL: https://quench-preteen-catalyze.ngrok-free.dev/api/v1
 
       # GitHub Pages has no SPA rewrite: any deep link (e.g. /rare3/shop) would
       # 404. Serving index.html as 404.html makes the router take over instead.

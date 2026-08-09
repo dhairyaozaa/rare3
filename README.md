@@ -56,11 +56,12 @@ Just **double-click `start.bat`** in the project root — no manual commands nee
 2. Create the backend virtual environment and install dependencies (first run only)
 3. Create `backend\.env` and seed the database if missing
 4. Start the backend API (port 8000) and the storefront (port 5173) in their own windows
-5. If **ngrok** is installed, start a public tunnel to the storefront and print its URL — share it to let anyone view the app
+5. If **ngrok** is installed, start a tunnel to the **API** (port 8000) on your account's static domain — this brings the deployed GitHub Pages store back online — plus a best-effort tunnel to the storefront; it prints the URLs
 6. Open your browser at http://localhost:5173
 
-> If ngrok isn't installed, the launcher skips the tunnel with a warning (the local servers still work normally).
-> ngrok's free tier allows one tunnel at a time; closing the "Rare3 ngrok" window stops the tunnel.
+> The API tunnel URL is what the GitHub Pages build calls (`VITE_API_URL` in `.github/workflows/deploy.yml`) — keep them in sync in `start.bat`'s `NGROK_API_DOMAIN` if you ever change it.
+> If ngrok isn't installed, the launcher warns but the local servers still work normally.
+> This ngrok account routes every tunnel to its one static domain, and the free plan holds only one tunnel at a time — so the storefront share tunnel usually can't run while the API tunnel is up. That's fine: the deployed storefront is already public at https://dhairyaozaa.github.io/rare3/ (it just needs the API tunnel running). Closing the "Rare3 ngrok" windows stops the tunnels.
 
 To stop everything, either press **`S` + Enter** in the launcher window, or double-click **`stop.bat`** — which works even if the launcher window is already closed. Closing the two server windows also stops them.
 

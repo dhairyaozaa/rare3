@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { adminApi } from "@/api";
+import { assetUrl } from "@/api/client";
 import type { DashboardStats, Order, Product } from "@/api/types";
 import { Badge, Skeleton, StatCard } from "@/components/ui";
 import { STATUS_LABELS } from "@/api/types";
@@ -88,7 +89,7 @@ export function Dashboard() {
             {lowStock.slice(0, 6).map((p) => (
               <div key={p.id} className="flex items-center gap-3">
                 <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg">
-                  {p.primary_image && <img src={p.primary_image} alt="" className="h-full w-full object-cover" />}
+                  {p.primary_image && <img src={assetUrl(p.primary_image)} alt="" className="h-full w-full object-cover" />}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{p.name}</p>

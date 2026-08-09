@@ -14,7 +14,7 @@ REM    3. Install backend + frontend dependencies (first run only)
 REM    4. Create backend\.env and seed the database if missing
 REM    5. Start the backend API  (port 8000)  in its own window
 REM    6. Start the storefront   (port 5173)  in its own window
-REM    7. Start an ngrok tunnel for the storefront (if ngrok is installed)
+REM    7. Start ngrok tunnels for the API + storefront (if ngrok is installed)
 REM    8. Open the browser and show demo logins
 REM
 REM  Press  S + Enter  in this window to stop the servers and ngrok.
@@ -160,22 +160,35 @@ REM ---- 10. Open the browser --------------------------------------
 ping -n 2 127.0.0.1 >nul
 start "" http://localhost:5173
 
-REM ---- 11. Start ngrok tunnel (optional) -------------------------
-REM A single tunnel to the storefront is enough: Vite proxies /api and
-REM /uploads to the backend, so the whole app works through one URL.
-REM (ngrok's free tier allows only one tunnel at a time.)
-set "NGROK_URL="
+REM ---- 11. Start ngrok tunnels (optional) ------------------------
+REM The API tunnel is the important one: it exposes the backend on the
+REM ngrok static domain that the GitHub Pages build points at (the host of
+REM VITE_API_URL in .github/workflows/deploy.yml - the build appends
+REM /api/v1 to it). Starting it brings the deployed store back online. The
+REM domain below MUST match the host of that build setting.
+set "NGROK_API_DOMAIN=https://quench-preteen-catalyze.ngrok-free.dev"
+REM The storefront dev tunnel is best-effort: this ngrok account uses its
+REM static domain for every tunnel and only one tunnel can hold it at a
+REM time, so it usually cannot run while the API tunnel is up. The launcher
+REM reports what actually came up - the deployed GitHub Pages storefront is
+REM already public at https://dhairyaozaa.github.io/rare3/ anyway.
+set "NGROK_API_URL="
+set "NGROK_STORE_URL="
 where ngrok >nul 2>&1
 if errorlevel 1 (
   echo   [WARN] ngrok not found - no public tunnel started.
-  echo   Install it from https://ngrok.com/download to get a shareable URL.
-  set "NGROK_URL=ngrok not installed"
+  echo   The deployed GitHub Pages store cannot reach the API until a
+  echo   tunnel to port 8000 is running. Install ngrok from
+  echo   https://ngrok.com/download to fix this.
 ) else (
   echo.
-  echo   Starting ngrok tunnel - http://localhost:5173
-  echo   The public URL will appear in the "Rare3 ngrok" window.
-  start "Rare3 ngrok" cmd /c "chcp 65001 >nul & ngrok http 5173"
-  call :fetch_tunnel_url
+  echo   Starting ngrok tunnel to the API (port 8000) ...
+  echo   This brings the deployed GitHub Pages store back online.
+  start "Rare3 ngrok (API :8000)" cmd /c "chcp 65001 >nul & ngrok http 8000 --url=%NGROK_API_DOMAIN%"
+  echo.
+  echo   Starting ngrok tunnel to the storefront (port 5173) - best effort.
+  start "Rare3 ngrok (store :5173)" cmd /c "chcp 65001 >nul & ngrok http 5173"
+  call :fetch_tunnel_urls
 )
 
 echo.
@@ -183,9 +196,20 @@ echo   ===========================================================
 echo     Rare3 is up!
 echo       Storefront : http://localhost:5173
 echo       API docs   : http://localhost:8000/docs
-set "PUBLIC_LINE=       Public URL : see the Rare3 ngrok window"
-if defined NGROK_URL set "PUBLIC_LINE=       Public URL : %NGROK_URL%"
-echo     %PUBLIC_LINE%
+if defined NGROK_API_URL (
+  echo       API tunnel : %NGROK_API_URL%
+  echo                    ^> GitHub Pages store is back online!
+) else (
+  echo       API tunnel : NOT UP - deployed GitHub Pages store cannot reach the API
+)
+if defined NGROK_STORE_URL (
+  echo       Dev share  : %NGROK_STORE_URL%
+  echo                    ^> share this local preview with anyone
+) else (
+  echo       Dev share  : skipped - free ngrok plan allows one tunnel at a
+  echo                    time and the API tunnel above holds the domain
+)
+echo       GitHub Pages: https://dhairyaozaa.github.io/rare3/
 echo       Admin      : admin@rare3.com   / admin123
 echo       Customer   : demo@rare3.com    / customer123
 echo       Coupons    : WELCOME10, GREEN25, BULK500
@@ -203,7 +227,7 @@ exit /b 0
 REM ---- Stop both servers ----------------------------------------
 :stop
 echo.
-echo   Stopping servers on ports 8000, 5173 and the ngrok tunnel ...
+echo   Stopping servers on ports 8000, 5173 and the ngrok tunnels ...
 REM Note: this kills ALL ngrok.exe processes (any other tunnels too).
 taskkill /IM ngrok.exe /F >nul 2>&1
 for /f "tokens=5" %%P in ('netstat -ano ^| findstr /c:":8000 " ^| findstr "LISTENING"') do taskkill /F /PID %%P >nul 2>&1
@@ -215,16 +239,18 @@ exit /b 0
 REM ---- Helper: fetch the ngrok public URL from its local API -----
 REM Retries until the tunnel is live - the local API can answer a moment
 REM before the tunnel entry is registered - for up to ~45 seconds.
-:fetch_tunnel_url
+:fetch_tunnel_urls
 if not defined CURL exit /b 0
 set /a TRIES=0
 :fetch_tunnel_wait
 set /a TRIES+=1
-if %TRIES% gtr 20 exit /b 0
+if %TRIES% gtr 25 exit /b 0
 %CURL% -s -o nul http://127.0.0.1:4040/api/tunnels
 if not errorlevel 1 (
-  for /f "usebackq delims=" %%U in (`powershell -NoProfile -Command "(Invoke-RestMethod http://127.0.0.1:4040/api/tunnels).tunnels[0].public_url"`) do set "NGROK_URL=%%U"
-  if defined NGROK_URL exit /b 0
+  for /f "usebackq delims=" %%U in (`powershell -NoProfile -Command "@((Invoke-RestMethod http://127.0.0.1:4040/api/tunnels).tunnels).Where({$_.config.addr -eq 'http://localhost:8000'})[0].public_url"`) do set "NGROK_API_URL=%%U"
+  for /f "usebackq delims=" %%U in (`powershell -NoProfile -Command "@((Invoke-RestMethod http://127.0.0.1:4040/api/tunnels).tunnels).Where({$_.config.addr -eq 'http://localhost:5173'})[0].public_url"`) do set "NGROK_STORE_URL=%%U"
+  if defined NGROK_API_URL exit /b 0
+  if defined NGROK_STORE_URL exit /b 0
 )
 ping -n 2 127.0.0.1 >nul
 goto fetch_tunnel_wait

@@ -8,11 +8,11 @@ import { useCart } from "@/context/CartContext";
 import { useToast } from "@/context/ToastContext";
 import { Badge, Rating } from "@/components/ui";
 import { wishlistApi } from "@/api";
-import { errorMessage } from "@/api/client";
+import { assetUrl, errorMessage } from "@/api/client";
 
 export function ProductImage({ product, className = "", eager = false }: { product: { name: string; primary_image?: string | null; image?: string | null }; className?: string; eager?: boolean }) {
   const [err, setErr] = useState(false);
-  const src = product.primary_image ?? product.image;
+  const src = assetUrl(product.primary_image ?? product.image);
   if (err || !src) {
     return (
       <div className={`flex items-center justify-center bg-gradient-to-br from-mint to-sand dark:from-forest dark:to-forest-deep ${className}`}>

@@ -51,12 +51,36 @@ def decode_token(token: str) -> dict[str, Any] | None:
 REFRESH_COOKIE_NAME = "rare3_refresh"
 
 
-def refresh_cookie_kwargs() -> dict[str, Any]:
-    return {
-        "key": REFRESH_COOKIE_NAME,
-        "httponly": True,
-        "secure": settings.is_production,
-        "samesite": "lax",
-        "path": "/api/v1/auth",
-        "max_age": settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
-    }
+def refresh_cookie_header(token: str) -> str:
+    """Build the Set-Cookie header for the httpOnly refresh token.
+
+    Written as a raw header instead of Starlette's set_cookie() because the
+    pinned Starlette version doesn't pass the `Partitioned` (CHIPS) attribute
+    through. The GitHub Pages storefront (https://dhairyaozaa.github.io) calls
+    the API cross-site, so the cookie needs SameSite=None; Secure (required
+    for cross-site cookies) and Partitioned (keeps it usable despite Chrome's
+    third-party cookie blocking). Secure also works in local dev because
+    browsers treat http://localhost as a secure context.
+    """
+    return _refresh_cookie_header(token, settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600)
+
+
+def clear_refresh_cookie_header() -> str:
+    """Set-Cookie header that deletes the refresh token (logout)."""
+    return _refresh_cookie_header("", 0, expires=True)
+
+
+def _refresh_cookie_header(value: str, max_age: int, expires: bool = False) -> str:
+    parts = [
+        f"{REFRESH_COOKIE_NAME}={value}",
+        "Path=/api/v1/auth",
+        "HttpOnly",
+        "Secure",
+        "SameSite=None",
+        "Partitioned",
+        f"Max-Age={max_age}",
+    ]
+    if expires:
+        # Belt-and-suspenders alongside Max-Age=0 for legacy user agents.
+        parts.append("Expires=Thu, 01 Jan 1970 00:00:00 GMT")
+    return "; ".join(parts)

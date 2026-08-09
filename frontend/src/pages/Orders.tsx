@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { ordersApi } from "@/api";
+import { assetUrl } from "@/api/client";
 import type { Order } from "@/api/types";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Badge, Button, EmptyState, Select, Skeleton } from "@/components/ui";
@@ -68,7 +69,7 @@ export function Orders() {
             <div className="mt-3 flex gap-2 overflow-hidden">
               {o.items.slice(0, 4).map((i) => (
                 <div key={i.product_id} className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-ink/10 dark:border-cream/15">
-                  {i.product_image ? <img src={i.product_image} alt={i.product_name} className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center bg-mint text-xs dark:bg-forest">{i.product_name.slice(0, 1)}</div>}
+                  {i.product_image ? <img src={assetUrl(i.product_image)} alt={i.product_name} className="h-full w-full object-cover" /> : <div className="flex h-full w-full items-center justify-center bg-mint text-xs dark:bg-forest">{i.product_name.slice(0, 1)}</div>}
                 </div>
               ))}
               {o.items.length > 4 && <span className="self-center text-xs text-ink/50 dark:text-cream/50">+{o.items.length - 4} more</span>}

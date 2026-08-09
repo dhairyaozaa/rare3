@@ -4,6 +4,18 @@ import type { ApiErrorDetail } from "./types";
 
 export const API_BASE = import.meta.env.VITE_API_URL || "/api/v1";
 
+/**
+ * Resolve backend-relative asset URLs (e.g. "/uploads/products/x.jpg") to an
+ * absolute URL on the API origin. In dev the path is left relative (Vite
+ * proxies /uploads); on the deployed GitHub Pages build there is no proxy,
+ * so the /uploads path must be prefixed with the API origin.
+ */
+export function assetUrl(url: string | null | undefined): string | undefined {
+  if (!url) return undefined;
+  if (!url.startsWith("/uploads/") || !/^https?:\/\//.test(API_BASE)) return url;
+  return `${new URL(API_BASE).origin}${url}`;
+}
+
 const client = axios.create({
   baseURL: API_BASE,
   withCredentials: true,
