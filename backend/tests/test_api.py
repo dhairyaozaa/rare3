@@ -1,6 +1,11 @@
-"""Core API test suite (pytest + FastAPI TestClient, temp SQLite)."""
+"""Core API test suite (pytest + FastAPI TestClient, temp SQLite).
+
+The store seeds NO demo catalog, so these tests create their own
+categories/products through the admin API.
+"""
 import os
 import tempfile
+import uuid
 from pathlib import Path
 
 os.environ["DATABASE_URL"] = f"sqlite:///{Path(tempfile.gettempdir()) / 'rare3_test.db'}"
@@ -11,7 +16,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from app.core.database import Base, engine, SessionLocal  # noqa: E402
 from app.main import app  # noqa: E402
-from app.seed import seed_coupons, seed_products, seed_users  # noqa: E402
+from app.seed import seed_coupons, seed_users  # noqa: E402
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -21,7 +26,6 @@ def _setup_db():
     db = SessionLocal()
     try:
         seed_users(db)
-        seed_products(db)
         seed_coupons(db)
     finally:
         db.close()
@@ -34,37 +38,107 @@ def client():
         yield c
 
 
+# Cache tokens so the whole suite performs only one real login per user
+# (auth endpoints are rate-limited to 10/minute).
+_tokens: dict[str, str] = {}
+
+
 def _login(client: TestClient, email: str, password: str) -> str:
+    if email in _tokens:
+        return _tokens[email]
     r = client.post("/api/v1/auth/login", json={"email": email, "password": password})
     assert r.status_code == 200, r.text
-    return r.json()["access_token"]
+    token = r.json()["access_token"]
+    _tokens[email] = token
+    return token
+
+
+def _admin_headers(client: TestClient) -> dict:
+    return {"Authorization": f"Bearer {_login(client, 'admin@rare3.com', 'admin123')}"}
+
+
+def _create_category(client: TestClient, headers: dict, name: str, parent_id: int | None = None) -> dict:
+    r = client.post("/api/v1/admin/categories", json={"name": name, "parent_id": parent_id}, headers=headers)
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+def _create_product(
+    client: TestClient,
+    headers: dict,
+    name: str,
+    *,
+    price: float = 999,
+    stock: int = 10,
+    category_id: int | None = None,
+    sku: str | None = None,
+) -> dict:
+    r = client.post(
+        "/api/v1/admin/products",
+        json={
+            "name": name,
+            "sku": sku or f"T-{uuid.uuid4().hex[:8].upper()}",
+            "price": price,
+            "stock": stock,
+            "category_id": category_id,
+        },
+        headers=headers,
+    )
+    assert r.status_code == 201, r.text
+    return r.json()
 
 
 def test_health(client):
     assert client.get("/health").json()["status"] == "ok"
 
 
-def test_products_public(client):
+def test_catalog_empty_without_admin(client):
+    """A fresh store has no products/categories/brands until the admin adds them."""
+    assert client.get("/api/v1/products?page_size=5").json()["total"] == 0
+    assert client.get("/api/v1/categories").json() == []
+    assert client.get("/api/v1/brands").json() == []
+
+
+def test_admin_creates_catalog(client):
+    """Admin can create categories and products that are visible publicly."""
+    headers = _admin_headers(client)
+    cat = _create_category(client, headers, "Plates Alpha")
+    _create_product(client, headers, "Classic Dinner Plate", category_id=cat["id"])
+    _create_product(client, headers, "Party Serving Plate", category_id=cat["id"], stock=0)
+
     r = client.get("/api/v1/products?page_size=5")
     assert r.status_code == 200
     body = r.json()
-    assert body["total"] >= 60
-    assert len(body["items"]) == 5
+    assert body["total"] == 2
+    assert len(body["items"]) == 2
     first = body["items"][0]
     assert "final_price" in first and "primary_image" in first
+    assert body["items"][0]["category_name"] == "Plates Alpha"
 
 
 def test_search_and_filters(client):
-    r = client.get("/api/v1/products", params={"q": "bowl", "in_stock": True, "sort": "price_asc"})
+    headers = _admin_headers(client)
+    _create_product(client, headers, "Bowl Alpha Special")
+    _create_product(client, headers, "Bowl Beta Special", stock=0)
+
+    r = client.get("/api/v1/products", params={"q": "bowl", "sort": "price_asc"})
     assert r.status_code == 200
-    assert r.json()["total"] > 0
+    assert r.json()["total"] >= 1
+
+    r2 = client.get("/api/v1/products", params={"in_stock": True})
+    assert r2.status_code == 200
+    assert all(p["is_in_stock"] for p in r2.json()["items"])
 
 
 def test_categories_tree(client):
+    headers = _admin_headers(client)
+    root = _create_category(client, headers, "Root Gamma")
+    child = _create_category(client, headers, "Leaf Gamma", parent_id=root["id"])
     cats = client.get("/api/v1/categories").json()
-    roots = [c for c in cats if c["parent_id"] is None]
-    assert len(roots) == 4
-    assert any(c["children"] for c in roots)
+    # other tests may have created categories earlier in this shared session DB
+    root_node = next(c for c in cats if c["id"] == root["id"])
+    assert root_node["parent_id"] is None
+    assert [c["id"] for c in root_node["children"]] == [child["id"]]
 
 
 def test_auth_flow(client):
@@ -83,7 +157,8 @@ def test_auth_flow(client):
 def test_cart_and_checkout_cod(client):
     token = _login(client, "demo@rare3.com", "customer123")
     h = {"Authorization": f"Bearer {token}", "X-Session-Id": "pytest-session"}
-    product_id = client.get("/api/v1/products?page_size=1").json()["items"][0]["id"]
+    product = _create_product(client, _admin_headers(client), "Cart Product Delta", stock=50)
+    product_id = product["id"]
 
     r = client.post("/api/v1/cart/items", json={"product_id": product_id, "quantity": 2}, headers=h)
     assert r.status_code == 201
@@ -102,9 +177,9 @@ def test_cart_and_checkout_cod(client):
     assert order["status"] == "confirmed"
     assert order["grand_total"] > 0
 
-    # inventory was deducted
-    prod = client.get(f"/api/v1/products/{product_id}").json()
-    # stock now lower than seeded 500
+    # inventory was deducted and synced back to Product.stock
+    prod = client.get(f"/api/v1/admin/products/{product_id}", headers=_admin_headers(client)).json()
+    assert prod["stock"] == 48
 
 
 def test_coupon_and_admin(client):
@@ -116,7 +191,7 @@ def test_coupon_and_admin(client):
     h = {"Authorization": f"Bearer {token}"}
     dash = client.get("/api/v1/admin/dashboard", headers=h)
     assert dash.status_code == 200
-    assert dash.json()["total_products"] >= 60
+    assert dash.json()["total_products"] >= 1
 
     # non-admin blocked
     customer = _login(client, "demo@rare3.com", "customer123")
@@ -132,10 +207,10 @@ def test_coupon_usage_limit_enforced(client):
     r = client.post("/api/v1/admin/coupons", json={"code": "ONCE", "type": "percent", "value": 10, "min_order_amount": 0, "usage_limit": 1}, headers=ah)
     assert r.status_code == 201, r.text
 
+    product_id = _create_product(client, ah, "Coupon Product Epsilon", stock=50)["id"]
     addr = {"full_name": "P", "phone": "+91 1", "line1": "1 L", "city": "P", "state": "S", "postal_code": "1", "country": "India"}
     for i in range(2):
-        pid = client.get("/api/v1/products?page_size=1").json()["items"][0]["id"]
-        client.post("/api/v1/cart/items", json={"product_id": pid, "quantity": 1}, headers=h)
+        client.post("/api/v1/cart/items", json={"product_id": product_id, "quantity": 1}, headers=h)
         r = client.post(
             "/api/v1/orders/checkout",
             json={"shipping_address": addr, "payment_method": "cod", "coupon_code": "ONCE"},
@@ -151,6 +226,6 @@ def test_coupon_usage_limit_enforced(client):
 def test_reviews(client):
     token = _login(client, "demo@rare3.com", "customer123")
     h = {"Authorization": f"Bearer {token}"}
-    pid = client.get("/api/v1/products?page_size=1").json()["items"][0]["id"]
-    r = client.post("/api/v1/reviews/product/{pid}".replace("{pid}", str(pid)), json={"rating": 5, "body": "Great product, highly recommend."}, headers=h)
-    assert r.status_code in (201, 409)  # 409 if demo already reviewed this product
+    pid = _create_product(client, _admin_headers(client), "Review Product Zeta")["id"]
+    r = client.post(f"/api/v1/reviews/product/{pid}", json={"rating": 5, "body": "Great product, highly recommend."}, headers=h)
+    assert r.status_code == 201, r.text

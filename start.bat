@@ -14,10 +14,11 @@ REM    3. Install backend + frontend dependencies (first run only)
 REM    4. Create backend\.env and seed the database if missing
 REM    5. Start the backend API  (port 8000)  in its own window
 REM    6. Start the storefront   (port 5173)  in its own window
-REM    7. Open the browser and show demo logins
+REM    7. Start an ngrok tunnel for the storefront (if ngrok is installed)
+REM    8. Open the browser and show demo logins
 REM
-REM  Press  S + Enter  in this window to stop both servers.
-REM  Closing the two server windows also stops them.
+REM  Press  S + Enter  in this window to stop the servers and ngrok.
+REM  Closing the server / ngrok windows also stops them.
 REM ================================================================
 
 cd /d "%~dp0"
@@ -108,7 +109,7 @@ if not exist "%ROOT%frontend\node_modules" (
 REM ---- 6. Seed the database --------------------------------------
 if not exist "%ROOT%backend\rare3.db" (
   echo.
-  echo   Seeding the database with the Rare3 catalogue...
+  echo   Seeding the database with base users and coupons - catalog is admin-managed...
   cd /d "%ROOT%backend"
   "%VPY%" -m app.seed
 )
@@ -159,17 +160,38 @@ REM ---- 10. Open the browser --------------------------------------
 ping -n 2 127.0.0.1 >nul
 start "" http://localhost:5173
 
+REM ---- 11. Start ngrok tunnel (optional) -------------------------
+REM A single tunnel to the storefront is enough: Vite proxies /api and
+REM /uploads to the backend, so the whole app works through one URL.
+REM (ngrok's free tier allows only one tunnel at a time.)
+set "NGROK_URL="
+where ngrok >nul 2>&1
+if errorlevel 1 (
+  echo   [WARN] ngrok not found - no public tunnel started.
+  echo   Install it from https://ngrok.com/download to get a shareable URL.
+  set "NGROK_URL=ngrok not installed"
+) else (
+  echo.
+  echo   Starting ngrok tunnel - http://localhost:5173
+  echo   The public URL will appear in the "Rare3 ngrok" window.
+  start "Rare3 ngrok" cmd /c "chcp 65001 >nul & ngrok http 5173"
+  call :fetch_tunnel_url
+)
+
 echo.
 echo   ===========================================================
 echo     Rare3 is up!
 echo       Storefront : http://localhost:5173
 echo       API docs   : http://localhost:8000/docs
+set "PUBLIC_LINE=       Public URL : see the Rare3 ngrok window"
+if defined NGROK_URL set "PUBLIC_LINE=       Public URL : %NGROK_URL%"
+echo     %PUBLIC_LINE%
 echo       Admin      : admin@rare3.com   / admin123
 echo       Customer   : demo@rare3.com    / customer123
 echo       Coupons    : WELCOME10, GREEN25, BULK500
 echo   ===========================================================
 echo.
-echo   The two server windows show live logs - close them anytime to stop.
+echo   The server and ngrok windows show live logs - close them anytime to stop.
 echo.
 set /p "KEY=Press  S  + Enter  to STOP both servers, or just Enter to keep them running: "
 if /i "%KEY%"=="S" goto stop
@@ -181,12 +203,31 @@ exit /b 0
 REM ---- Stop both servers ----------------------------------------
 :stop
 echo.
-echo   Stopping servers on ports 8000 and 5173 ...
+echo   Stopping servers on ports 8000, 5173 and the ngrok tunnel ...
+REM Note: this kills ALL ngrok.exe processes (any other tunnels too).
+taskkill /IM ngrok.exe /F >nul 2>&1
 for /f "tokens=5" %%P in ('netstat -ano ^| findstr /c:":8000 " ^| findstr "LISTENING"') do taskkill /F /PID %%P >nul 2>&1
 for /f "tokens=5" %%P in ('netstat -ano ^| findstr /c:":5173 " ^| findstr "LISTENING"') do taskkill /F /PID %%P >nul 2>&1
 echo   Done. You can now close the server windows.
 pause >nul
 exit /b 0
+
+REM ---- Helper: fetch the ngrok public URL from its local API -----
+REM Retries until the tunnel is live - the local API can answer a moment
+REM before the tunnel entry is registered - for up to ~45 seconds.
+:fetch_tunnel_url
+if not defined CURL exit /b 0
+set /a TRIES=0
+:fetch_tunnel_wait
+set /a TRIES+=1
+if %TRIES% gtr 20 exit /b 0
+%CURL% -s -o nul http://127.0.0.1:4040/api/tunnels
+if not errorlevel 1 (
+  for /f "usebackq delims=" %%U in (`powershell -NoProfile -Command "(Invoke-RestMethod http://127.0.0.1:4040/api/tunnels).tunnels[0].public_url"`) do set "NGROK_URL=%%U"
+  if defined NGROK_URL exit /b 0
+)
+ping -n 2 127.0.0.1 >nul
+goto fetch_tunnel_wait
 
 REM ---- Helper: returns errorlevel 0 when the URL answers --------
 :ping

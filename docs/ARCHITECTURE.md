@@ -28,7 +28,7 @@
 backend/
 ├── app/
 │   ├── main.py              # FastAPI app, middleware, router registration
-│   ├── seed.py              # catalog + users seeding (idempotent)
+│   ├── seed.py              # base seed: users + coupons (no demo catalog)
 │   ├── core/
 │   │   ├── config.py        # pydantic-settings, env-driven
 │   │   ├── database.py      # engine, session factory, Base, get_db

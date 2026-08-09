@@ -6,11 +6,10 @@
   The initial schema migration is `backend/alembic/versions/66a27bcd9e68_initial_schema.py`.
 - **Schema reference** — see [`docs/SCHEMA.md`](../docs/SCHEMA.md) for the full entity model, enums, indexes and the stock-deduction flow.
 - **Seeding** — `cd backend && python -m app.seed` creates tables (dev) and loads:
-  - 63 demo products across 8 categories with generated SVG imagery
-  - brands (TerraLine, Verde, Rare3 B2B)
   - users: `admin@rare3.com / admin123`, `demo@rare3.com / customer123`
   - coupons: `WELCOME10`, `GREEN25`, `BULK500`
-  - sample approved reviews (ratings power the star displays)
+  - an admin notification
+  - The catalog (products, categories, brands) starts **empty** — it is built by the admin from the admin panel (categories, products, image uploads).
 
 ## Engines
 

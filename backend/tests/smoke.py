@@ -1,12 +1,16 @@
 """Quick end-to-end smoke test against a running API (no pytest needed).
 
 Run:  python tests/smoke.py [base_url]
+
+The store seeds no demo catalog, so this test creates its own category and
+product through the admin API and verifies the full flow.
 """
 import json
 import sys
 import time
 import urllib.error
 import urllib.request
+import uuid
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8010"
 API = f"{BASE}/api/v1"
@@ -49,35 +53,33 @@ except Exception as e:
     print(f"health FAILED: {e}")
     sys.exit(1)
 
-print("== catalog ==")
-s, cats = call("GET", "/categories")
-roots = [c for c in cats if c["parent_id"] is None]
-check("categories: 4 roots", len(roots) == 4, f"got {[c['name'] for c in roots]}")
+print("== admin catalog management ==")
+s, alogin = call("POST", "/auth/login", {"email": "admin@rare3.com", "password": "admin123"})
+check("admin login", s == 200, str(alogin)[:200])
+atoken = alogin.get("access_token", "")
 
-def find_cat(items, slug):
-    for c in items:
-        if c["slug"] == slug:
-            return c
-        hit = find_cat(c.get("children", []), slug)
-        if hit:
-            return hit
-    return None
+uniq = f"{int(time.time()) % 100000}-{uuid.uuid4().hex[:4]}"
+s, cat = call("POST", "/admin/categories", {"name": f"Smoke Cat {uniq}"}, token=atoken)
+check("admin create category", s == 201, str(cat)[:200])
+cat_id = cat.get("id")
 
-tableware = next((c for c in roots if c["slug"] == "tableware"), None)
-plates = find_cat(cats, "plates")
-check("plates nested under Tableware", plates is not None and plates["parent_id"] == tableware["id"], str(plates)[:120])
+test_sku = f"R3-TEST-{uniq}"
+s, prod = call("POST", "/admin/products", {"name": "Smoke Test Plate", "sku": test_sku, "price": 999, "stock": 50, "category_id": cat_id}, token=atoken)
+check("admin create product", s == 201, str(prod)[:200])
+pid = prod.get("id")
+slug = prod.get("slug", "")
+
+s, detail = call("GET", f"/products/{slug}")
+check("product visible publicly", s == 200 and detail.get("id") == pid, str(detail)[:200])
+
+s, search = call("GET", "/products?q=Smoke&sort=price_asc&page_size=5")
+check("search finds created product", s == 200 and search["total"] >= 1, str(search)[:200])
+
+s, suggest = call("GET", "/products/suggest?q=Smoke")
+check("suggest works", s == 200 and len(suggest) >= 1, str(suggest)[:200])
 
 s, home = call("GET", "/products/home")
-check("home sections present", s == 200 and all(k in home for k in ("featured", "trending", "bestsellers", "new_arrivals")))
-
-s, search = call("GET", "/products?q=bowl&sort=price_asc&page_size=5")
-check("search works", s == 200 and search["total"] > 0 and len(search["items"]) > 0)
-
-s, detail = call("GET", "/products/meadow-6-everyday-plate")
-check("product detail with related", s == 200 and len(detail.get("related", [])) > 0 and detail["specifications"] is not None)
-
-s, suggest = call("GET", "/products/suggest?q=clamshell")
-check("suggest works", s == 200 and len(suggest) > 0)
+check("home sections present", s == 200 and all(k in home for k in ("featured", "trending", "bestsellers", "new_arrivals")), str(home)[:200])
 
 print("== auth ==")
 s, login = call("POST", "/auth/login", {"email": "demo@rare3.com", "password": "customer123"})
@@ -94,12 +96,12 @@ token2 = reg.get("access_token", "")
 
 print("== cart (guest) ==")
 sid = "smoke-session-1"
-s, cart = call("POST", "/cart/items", {"product_id": 1, "quantity": 2}, session=sid)
+s, cart = call("POST", "/cart/items", {"product_id": pid, "quantity": 2}, session=sid)
 check("guest add to cart", s == 201 and cart["item_count"] == 2, str(cart)[:200])
-s, cart = call("PATCH", "/cart/items/1", {"quantity": 4}, session=sid)
-check("update quantity", cart["item_count"] == 4)
-s, cart = call("POST", "/cart/items", {"product_id": 3, "quantity": 1}, token=token2, session=sid)
-check("logged-in cart add", s == 201)
+s, cart = call("PATCH", f"/cart/items/{pid}", {"quantity": 4}, session=sid)
+check("update quantity", cart["item_count"] == 4, str(cart)[:200])
+s, cart = call("POST", "/cart/items", {"product_id": pid, "quantity": 1}, token=token2, session=sid)
+check("logged-in cart add", s == 201, str(cart)[:200])
 s, merged = call("POST", "/cart/merge", {"session_id": sid}, token=token2)
 check("guest cart merged", merged["item_count"] >= 2, str(merged)[:200])
 
@@ -138,30 +140,22 @@ except urllib.error.HTTPError as e:
     check("invoice endpoint", False, str(e))
 
 print("== wishlist & reviews ==")
-s, _ = call("POST", "/wishlist/3", token=token2)
+s, _ = call("POST", f"/wishlist/{pid}", token=token2)
 s, wl = call("GET", "/wishlist", token=token2)
-check("wishlist add+list", s == 200 and any(p["id"] == 3 for p in wl))
-s, rev = call("POST", "/reviews/product/1", {"rating": 5, "title": "Lovely", "body": "Great plates for our café, highly recommend."}, token=token2)
+check("wishlist add+list", s == 200 and any(p["id"] == pid for p in wl))
+s, rev = call("POST", f"/reviews/product/{pid}", {"rating": 5, "title": "Lovely", "body": "Great plates for our café, highly recommend."}, token=token2)
 check("create review", s == 201, str(rev)[:200])
 
 print("== admin ==")
-s, alogin = call("POST", "/auth/login", {"email": "admin@rare3.com", "password": "admin123"})
-check("admin login", s == 200)
-atoken = alogin.get("access_token", "")
 s, dash = call("GET", "/admin/dashboard", token=atoken)
-check("admin dashboard", s == 200 and dash["total_products"] >= 60, str(dash)[:300])
+check("admin dashboard", s == 200 and dash["total_products"] >= 1, str(dash)[:300])
 s, prods = call("GET", "/admin/products?page_size=5", token=atoken)
-check("admin products list", s == 200 and prods["total"] >= 60)
-test_sku = f"R3-TEST-{int(time.time()) % 100000}"
-s, created = call("POST", "/admin/products", {
-    "name": "Test Plate", "sku": test_sku, "price": 999, "stock": 50, "category_id": 5,
-}, token=atoken)
-check("admin create product", s == 201, str(created)[:300])
+check("admin products list", s == 200 and prods["total"] >= 1)
 s, orders = call("GET", "/admin/orders", token=atoken)
 check("admin orders list", s == 200)
 s, upd = call("PATCH", f"/admin/orders/{order_number}/status", {"status": "packed"}, token=atoken)
 check("admin order status update", s == 200 and upd["status"] == "packed", str(upd)[:200])
-test_coupon = f"T{int(time.time()) % 100000}"
+test_coupon = f"T{uniq}"
 s, coup = call("POST", "/admin/coupons", {"code": test_coupon, "type": "percent", "value": 50, "min_order_amount": 1000}, token=atoken)
 check("admin create coupon", s == 201, str(coup)[:200])
 

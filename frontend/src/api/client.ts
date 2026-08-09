@@ -7,7 +7,12 @@ export const API_BASE = import.meta.env.VITE_API_URL || "/api/v1";
 const client = axios.create({
   baseURL: API_BASE,
   withCredentials: true,
-  headers: { "Content-Type": "application/json" },
+  headers: {
+    "Content-Type": "application/json",
+    // ngrok free tier serves an HTML interstitial (no CORS headers) for browser-like
+    // requests unless this header is present — required for the GitHub Pages storefront.
+    "ngrok-skip-browser-warning": "true",
+  },
 });
 
 export const TOKEN_KEY = "rare3_token";
@@ -43,7 +48,7 @@ async function refreshAccessToken(): Promise<string | null> {
   if (refreshing) return refreshing;
   refreshing = (async () => {
     try {
-      const { data } = await axios.post(`${API_BASE}/auth/refresh`, {}, { withCredentials: true });
+      const { data } = await axios.post(`${API_BASE}/auth/refresh`, {}, { withCredentials: true, headers: { "ngrok-skip-browser-warning": "true" } });
       setToken(data.access_token);
       return data.access_token as string;
     } catch {

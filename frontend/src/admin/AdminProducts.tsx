@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import { adminApi, catalogApi } from "@/api";
+import { adminApi, catalogApi, uploadsApi } from "@/api";
 import { errorMessage } from "@/api/client";
 import type { Product } from "@/api/types";
-import { Badge, Button, EmptyState, Field, Input, Modal, Select, Skeleton, Textarea } from "@/components/ui";
+import { Badge, Button, EmptyState, Field, Input, Modal, Select, Skeleton, Spinner, Textarea } from "@/components/ui";
 import { useToast } from "@/context/ToastContext";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -175,11 +175,16 @@ function ProductForm({ product, onClose, onSaved }: { product: Product | null; o
   const [form, setForm] = useState(emptyProduct);
   const [cats, setCats] = useState<Array<{ id: number; name: string; parent_id: number | null }>>([]);
   const [brands, setBrands] = useState<Array<{ id: number; name: string }>>([]);
+  const [images, setImages] = useState<Array<{ id?: number; url: string; isNew?: boolean }>>([]);
+  const [removedIds, setRemovedIds] = useState<number[]>([]);
+  const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     adminApi.categories().then((c) => setCats(c.flatMap((x) => [x, ...x.children]))).catch(() => undefined);
     catalogApi.brands().then(setBrands).catch(() => undefined);
+    setImages(product ? (product.images ?? []).map((i) => ({ id: i.id, url: i.url })) : []);
+    setRemovedIds([]);
     if (product) {
       setForm({
         name: product.name, sku: product.sku, price: product.price, discount_percent: product.discount_percent,
@@ -193,6 +198,27 @@ function ProductForm({ product, onClose, onSaved }: { product: Product | null; o
 
   const set = (k: keyof typeof emptyProduct) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.type === "checkbox" ? (e.target as HTMLInputElement).checked : e.target.value }));
+
+  const upload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setUploading(true);
+    try {
+      const { url } = await uploadsApi.image(file, "products");
+      setImages((prev) => [...prev, { url, isNew: true }]);
+      toast("Image uploaded", "success");
+    } catch (err) {
+      toast(errorMessage(err), "error");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const removeImage = (img: { id?: number; url: string }) => {
+    if (img.id) setRemovedIds((prev) => [...prev, img.id as number]);
+    setImages((prev) => prev.filter((i) => i.url !== img.url));
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -209,8 +235,11 @@ function ProductForm({ product, onClose, onSaved }: { product: Product | null; o
       if (product) {
         // stock changes go through the dedicated restock endpoint
         await adminApi.updateProduct(product.id, { ...payload, stock: undefined });
+        const newUrls = images.filter((i) => i.isNew).map((i) => i.url);
+        if (newUrls.length) await adminApi.addImages(product.id, newUrls);
+        for (const id of removedIds) await adminApi.deleteImage(product.id, id);
       } else {
-        await adminApi.createProduct(payload);
+        await adminApi.createProduct({ ...payload, images: images.map((i) => i.url) });
       }
       toast(product ? "Product updated" : "Product created", "success");
       onSaved();
@@ -251,6 +280,31 @@ function ProductForm({ product, onClose, onSaved }: { product: Product | null; o
         <div className="sm:col-span-2">
           <Field label="Description">
             <Textarea value={form.description} onChange={set("description")} placeholder="Full product description…" />
+          </Field>
+        </div>
+        <div className="sm:col-span-2">
+          <Field label="Product images" hint="JPEG, PNG or WebP · max 6 MB — the first image becomes the cover.">
+            <div className="flex flex-wrap gap-3">
+              {images.map((img) => (
+                <div key={img.url} className="group relative h-24 w-24 overflow-hidden rounded-xl border border-ink/10 dark:border-cream/15">
+                  <img src={img.url} alt="" className="h-full w-full object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => removeImage(img)}
+                    aria-label="Remove image"
+                    className="absolute right-1 top-1 cursor-pointer rounded-full bg-black/60 p-1 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M18 6L6 18M6 6l12 12" /></svg>
+                  </button>
+                  {img.isNew && <span className="absolute bottom-1 left-1 rounded-full bg-leaf px-1.5 text-[9px] font-bold text-cream">NEW</span>}
+                </div>
+              ))}
+              <label className="flex h-24 w-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-ink/20 text-ink/50 transition-colors duration-200 hover:border-leaf/50 hover:text-leaf dark:border-cream/20 dark:text-cream/50 dark:hover:border-amber/50 dark:hover:text-amber">
+                {uploading ? <Spinner className="h-5 w-5" /> : <span className="text-xl">🖼️</span>}
+                <span className="text-[10px] font-semibold">{uploading ? "Uploading…" : "Add image"}</span>
+                <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={upload} />
+              </label>
+            </div>
           </Field>
         </div>
         <div className="flex flex-wrap gap-4 sm:col-span-2">

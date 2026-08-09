@@ -75,7 +75,7 @@ export function Home() {
       <Hero home={home} />
 
       {/* USP strip */}
-      <section className="container-x -mt-4 sm:-mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+      <section className="container-x mt-4 sm:mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
         {USPS.map((u, i) => (
           <motion.div
             key={u.title}
@@ -222,7 +222,7 @@ export function Home() {
 
       {!loading && !home?.featured.length && (
         <div className="container-x mt-16">
-          <EmptyState title="No products yet" body="Run `python -m app.seed` in the backend to load the demo catalog." />
+          <EmptyState title="No products yet" body="The catalog is empty — add your first products and categories from the admin panel." />
         </div>
       )}
     </div>

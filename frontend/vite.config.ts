@@ -19,6 +19,9 @@ export default defineConfig({
   server: {
     port: 5173,
     host: "0.0.0.0", // Allow external access for ngrok
+    // ngrok tunnels send the tunnel hostname (e.g. xxx.ngrok-free.app) as
+    // the Host header; Vite blocks unknown hosts by default (403).
+    allowedHosts: [".ngrok-free.app", ".ngrok-free.dev", ".ngrok.io"],
     proxy: {
       "/api": { target: apiTarget, changeOrigin: true },
       "/uploads": { target: apiTarget, changeOrigin: true },

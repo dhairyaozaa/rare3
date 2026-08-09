@@ -40,7 +40,7 @@ rare3/
 │   │   ├── models/    SQLAlchemy ORM models
 │   │   ├── schemas/   Pydantic schemas (request/response)
 │   │   ├── api/       routers (public, customer, admin)
-│   │   └── seed.py    demo catalog + admin/customer seeding
+│   │   └── seed.py    base seed (users + coupons; no demo catalog)
 │   └── alembic/       migrations
 ├── database/          SQL migrations, seed SQL, schema documentation
 ├── uploads/           local media storage (products/)
@@ -56,7 +56,11 @@ Just **double-click `start.bat`** in the project root — no manual commands nee
 2. Create the backend virtual environment and install dependencies (first run only)
 3. Create `backend\.env` and seed the database if missing
 4. Start the backend API (port 8000) and the storefront (port 5173) in their own windows
-5. Open your browser at http://localhost:5173
+5. If **ngrok** is installed, start a public tunnel to the storefront and print its URL — share it to let anyone view the app
+6. Open your browser at http://localhost:5173
+
+> If ngrok isn't installed, the launcher skips the tunnel with a warning (the local servers still work normally).
+> ngrok's free tier allows one tunnel at a time; closing the "Rare3 ngrok" window stops the tunnel.
 
 To stop everything, either press **`S` + Enter** in the launcher window, or double-click **`stop.bat`** — which works even if the launcher window is already closed. Closing the two server windows also stops them.
 
@@ -68,7 +72,7 @@ To stop everything, either press **`S` + Enter** in the launcher window, or doub
 cd backend
 python -m venv .venv && source .venv/Scripts/activate   # Windows; or .venv/bin/activate
 pip install -r requirements.txt
-python -m app.seed            # creates SQLite db, tables, demo catalog + users
+python -m app.seed            # creates SQLite db, tables, admin & demo users (no demo catalog - built via the admin panel)
 uvicorn app.main:app --reload --port 8000
 ```
 
