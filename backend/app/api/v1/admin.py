@@ -8,12 +8,12 @@ from sqlalchemy.orm import Session, selectinload
 from app.api.deps import build_page, require_admin
 from app.api.services import apply_order_status, notify_admins, slugify
 from app.core.database import get_db, utcnow
-from app.models.catalog import Brand, Category, Product, ProductImage
+from app.models.catalog import Category, Product, ProductImage
 from app.models.inventory import Inventory, InventoryHistory
 from app.models.marketing import Coupon, Notification, Review
 from app.models.order import Order
 from app.models.user import User
-from app.schemas.catalog import BrandIn, BrandOut, CategoryIn, CategoryOut, ProductCreate, ProductOut, ProductUpdate
+from app.schemas.catalog import CategoryIn, CategoryOut, ProductCreate, ProductOut, ProductUpdate
 from app.schemas.common import Message
 from app.schemas.coupon import CouponIn, CouponOut
 from app.schemas.order import OrderOut, OrderStatusUpdate
@@ -76,7 +76,7 @@ def low_stock(db: Db, admin: Admin):
         db.query(Product)
         .join(Inventory)
         .filter(Inventory.quantity <= Inventory.low_stock_threshold)
-        .options(selectinload(Product.images), selectinload(Product.category), selectinload(Product.brand))
+        .options(selectinload(Product.images), selectinload(Product.category))
         .order_by(Inventory.quantity.asc())
         .limit(20)
         .all()
@@ -95,7 +95,7 @@ def admin_products(
     page: int = 1,
     page_size: int = Query(default=20, ge=1, le=100),
 ):
-    query = db.query(Product).options(selectinload(Product.images), selectinload(Product.category), selectinload(Product.brand))
+    query = db.query(Product).options(selectinload(Product.images), selectinload(Product.category))
     if q:
         like = f"%{q}%"
         query = query.filter(or_(Product.name.ilike(like), Product.sku.ilike(like)))
@@ -353,41 +353,7 @@ def delete_category(category_id: int, db: Db, admin: Admin):
     return Message(message="Category deleted")
 
 
-# -------------------------------------------------------------------- brands
-@router.get("/brands", response_model=list[BrandOut])
-def admin_brands(db: Db, admin: Admin):
-    return db.query(Brand).order_by(Brand.name).all()
 
-
-@router.post("/brands", response_model=BrandOut, status_code=status.HTTP_201_CREATED)
-def create_brand(payload: BrandIn, db: Db, admin: Admin):
-    brand = Brand(**payload.model_dump(), slug=slugify(payload.name))
-    db.add(brand)
-    db.commit()
-    db.refresh(brand)
-    return brand
-
-
-@router.patch("/brands/{brand_id}", response_model=BrandOut)
-def update_brand(brand_id: int, payload: BrandIn, db: Db, admin: Admin):
-    brand = db.get(Brand, brand_id)
-    if not brand:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Brand not found")
-    for k, v in payload.model_dump(exclude_unset=True).items():
-        setattr(brand, k, v)
-    db.commit()
-    db.refresh(brand)
-    return brand
-
-
-@router.delete("/brands/{brand_id}", response_model=Message)
-def delete_brand(brand_id: int, db: Db, admin: Admin):
-    brand = db.get(Brand, brand_id)
-    if not brand:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Brand not found")
-    db.delete(brand)
-    db.commit()
-    return Message(message="Brand deleted")
 
 
 # -------------------------------------------------------------------- coupons

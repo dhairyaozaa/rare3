@@ -27,11 +27,9 @@ class Settings(BaseSettings):
     # NOTE: entries are matched literally by the CORS middleware, so ngrok
     # tunnel origins must be matched via CORS_ORIGIN_REGEX instead.
     CORS_ORIGINS: Annotated[List[str], NoDecode] = [
-        "http://localhost:5173",
-        "http://localhost:3000",
-        "http://127.0.0.1:5173",
         # Live storefront deployed to GitHub Pages
         "https://dhairyaozaa.github.io",
+        "https://dhairyaozaa.github.io/rare3",
     ]
 
     # ngrok tunnels (any subdomain of ngrok's free/public domains)

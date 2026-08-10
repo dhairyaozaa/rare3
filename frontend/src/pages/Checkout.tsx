@@ -131,11 +131,11 @@ export function Checkout() {
   }
 
   return (
-    <div className="container-x py-8">
+    <div className="container-x py-6 sm:py-8">
       <Breadcrumbs items={[{ label: "Cart", to: "/cart" }, { label: "Checkout" }]} />
-      <h1 className="mt-3 font-display text-2xl font-bold sm:text-3xl">Checkout</h1>
+      <h1 className="mt-3 font-display text-xl font-bold sm:text-2xl md:text-3xl">Checkout</h1>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-8">
+      <div className="mt-4 sm:mt-6 grid gap-5 sm:gap-6 lg:grid-cols-[1fr_400px] lg:gap-8">
         <div className="space-y-6">
           {/* address */}
           <section className="card p-6">

@@ -9,11 +9,11 @@ import { useToast } from "@/context/ToastContext";
 export function About() {
   useDocumentTitle("Our story", "Rare3 turns sugarcane bagasse into premium compostable tableware.");
   return (
-    <div className="container-x py-10">
+    <div className="container-x py-6 sm:py-8 md:py-10">
       <Breadcrumbs items={[{ label: "Our story" }]} />
       <div className="mx-auto max-w-3xl">
         <p className="mt-4 text-xs font-bold uppercase tracking-[0.25em] text-leaf dark:text-amber">Why Rare3 exists</p>
-        <h1 className="mt-2 font-display text-4xl font-bold leading-tight sm:text-5xl">Rare by design. Renewable by nature.</h1>
+        <h1 className="mt-2 font-display text-2xl font-bold leading-tight sm:text-3xl md:text-4xl lg:text-5xl">Rare by design. Renewable by nature.</h1>
         <div className="prose mt-6 space-y-5 leading-relaxed text-ink/75 dark:text-cream/75">
           <p>
             Every year, millions of tonnes of sugarcane bagasse — the fibrous pulp left after crushing — is burned or dumped.
@@ -52,10 +52,10 @@ export function Contact() {
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
   return (
-    <div className="container-x py-10">
+    <div className="container-x py-6 sm:py-8 md:py-10">
       <Breadcrumbs items={[{ label: "Contact" }]} />
       <div className="mx-auto max-w-4xl">
-        <h1 className="mt-3 font-display text-4xl font-bold">Let's talk tableware</h1>
+        <h1 className="mt-3 font-display text-2xl font-bold sm:text-3xl md:text-4xl">Let's talk tableware</h1>
         <p className="mt-2 text-ink/60 dark:text-cream/60">Bulk pricing, custom moulds, export inquiries or a simple hello — we reply within one business day.</p>
 
         <div className="mt-8 grid gap-8 md:grid-cols-[1fr_320px]">
@@ -108,8 +108,8 @@ export function Contact() {
 export function NotFound() {
   return (
     <div className="container-x flex min-h-[60vh] flex-col items-center justify-center py-16 text-center">
-      <p className="font-display text-8xl font-black text-forest/20 dark:text-cream/15">404</p>
-      <h1 className="mt-2 font-display text-3xl font-bold">This page composted itself</h1>
+      <p className="font-display text-6xl sm:text-7xl md:text-8xl font-black text-forest/20 dark:text-cream/15">404</p>
+      <h1 className="mt-2 font-display text-xl font-bold sm:text-2xl md:text-3xl">This page composted itself</h1>
       <p className="mt-2 max-w-sm text-sm text-ink/60 dark:text-cream/60">The page you're looking for doesn't exist — but plenty of sustainable tableware does.</p>
       <Link to="/" className="mt-6"><Button>Back to home</Button></Link>
     </div>

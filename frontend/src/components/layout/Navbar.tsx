@@ -67,11 +67,11 @@ export function Navbar() {
 
       {/* main bar */}
       <div className="bg-forest shadow-lg shadow-forest-deep/30">
-        <div className="container-x flex h-14 items-center gap-2 sm:h-16 sm:gap-6">
+        <div className="container-x flex h-16 items-center gap-2 sm:h-16 sm:gap-6">
           {/* logo */}
           <Link to="/" className="group flex shrink-0 items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber font-display text-lg font-black text-forest-deep transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110">R</span>
-            <span className="font-display text-2xl font-bold tracking-tight text-cream transition-colors duration-300 group-hover:text-white">
+            <span className="font-display text-xl sm:text-2xl font-bold tracking-tight text-cream transition-colors duration-300 group-hover:text-white">
               Rare<span className="text-amber">3</span>
             </span>
           </Link>
@@ -88,7 +88,7 @@ export function Navbar() {
                 onFocus={() => setShowSuggest(true)}
                 name="q"
                 placeholder="Search plates, bowls, containers…"
-                className="w-full rounded-full bg-cream/95 py-2.5 pl-11 pr-4 text-sm text-ink placeholder:text-ink/45 transition-all duration-300 focus:scale-[1.01] focus:outline-none focus:ring-2 focus:ring-amber"
+                className="w-full rounded-full bg-cream/95 py-3 pl-11 pr-4 text-base text-ink placeholder:text-ink/45 transition-all duration-300 focus:scale-[1.01] focus:outline-none focus:ring-2 focus:ring-amber"
               />
               <svg className="absolute left-4 top-3 text-ink/40" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" />
@@ -110,9 +110,9 @@ export function Navbar() {
                         setShowSuggest(false);
                         setQ("");
                       }}
-                      className="flex items-center gap-3 px-4 py-2.5 transition hover:bg-mint dark:hover:bg-cream/10"
+                      className="flex items-center gap-3 px-4 py-3 transition hover:bg-mint dark:hover:bg-cream/10"
                     >
-                      <img src={assetUrl(p.primary_image) ?? ""} alt="" className="h-10 w-10 rounded-lg object-cover" />
+                      <img src={assetUrl(p.primary_image) ?? ""} alt="" className="h-12 w-12 rounded-lg object-cover" />
                       <span className="flex-1 text-sm font-medium">{p.name}</span>
                       <span className="text-sm font-bold text-forest dark:text-amber">₹{p.final_price.toLocaleString("en-IN")}</span>
                     </Link>
@@ -181,7 +181,7 @@ export function Navbar() {
                 </AnimatePresence>
               </div>
             ) : (
-              <Link to="/login" className="cursor-pointer rounded-full border border-cream/30 px-4 py-2 text-sm font-semibold text-cream transition hover:bg-cream hover:text-forest-deep">
+              <Link to="/login" className="cursor-pointer rounded-full border border-cream/30 px-4 py-2.5 text-sm font-semibold text-cream transition hover:bg-cream hover:text-forest-deep">
                 Sign in
               </Link>
             )}
@@ -221,12 +221,12 @@ export function Navbar() {
                 </button>
               </div>
               <form onSubmit={(e) => { submitSearch(e); setMenuOpen(false); }} className="mb-5">
-                <input value={q} name="q" onChange={(e) => setQ(e.target.value)} placeholder="Search…" className="input" />
+                <input value={q} name="q" onChange={(e) => setQ(e.target.value)} placeholder="Search products…" className="input" />
               </form>
               <nav className="flex flex-col gap-1">
                 <MobileLink to="/" onClick={() => setMenuOpen(false)}>Home</MobileLink>
                 <MobileLink to="/shop" onClick={() => setMenuOpen(false)}>Shop all</MobileLink>
-                <MobileLink to="/about" onClick={() => setMenuOpen(false)}>About Rare3</MobileLink>
+                <MobileLink to="/about" onClick={() => setMenuOpen(false)}>About</MobileLink>
                 <MobileLink to="/contact" onClick={() => setMenuOpen(false)}>Contact</MobileLink>
                 {user ? (
                   <>
@@ -268,7 +268,7 @@ function CategoryLinks() {
 
 function MobileLink({ to, children, onClick }: { to: string; children: React.ReactNode; onClick?: () => void }) {
   return (
-    <NavLink to={to} onClick={onClick} className={({ isActive }) => `rounded-xl px-3 py-3.5 text-sm font-semibold transition ${isActive ? "bg-forest text-cream dark:bg-cream dark:text-forest-deep" : "hover:bg-ink/5 dark:hover:bg-cream/10"}`}>
+    <NavLink to={to} onClick={onClick} className={({ isActive }) => `rounded-xl px-4 py-4 text-base font-semibold transition ${isActive ? "bg-forest text-cream dark:bg-cream dark:text-forest-deep" : "hover:bg-ink/5 dark:hover:bg-cream/10"}`}>
       {children}
     </NavLink>
   );

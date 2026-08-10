@@ -86,8 +86,8 @@ export function Home() {
           >
             <span className="text-3xl sm:text-2xl transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-125">{u.icon}</span>
             <div className="min-w-0 flex-1">
-              <h3 className="text-base sm:text-sm font-bold leading-snug">{u.title}</h3>
-              <p className="mt-1 text-sm sm:text-xs leading-relaxed text-ink/70 dark:text-cream/70 line-clamp-3">{u.body}</p>
+              <h3 className="text-base font-bold leading-snug">{u.title}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-ink/70 dark:text-cream/70 line-clamp-3">{u.body}</p>
             </div>
           </motion.div>
         ))}
@@ -282,18 +282,18 @@ function Hero({ home }: { home: HomeProducts | null }) {
 
       <div className="container-x relative grid items-center gap-6 py-8 sm:gap-10 sm:py-16 md:py-20 lg:grid-cols-2">
         <motion.div variants={heroStagger} initial="hidden" animate="show">
-          <motion.p variants={heroItem} className="inline-flex items-center gap-1.5 rounded-full border border-amber/40 bg-amber/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-amber sm:gap-2 sm:px-3 sm:text-xs">
+          <motion.p variants={heroItem} className="inline-flex items-center gap-1.5 rounded-full border border-amber/40 bg-amber/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-amber sm:gap-2 sm:px-3 sm:text-xs">
             <span className="h-1 w-1 animate-pulse rounded-full bg-amber sm:h-1.5 sm:w-1.5" /> 100% sugarcane bagasse
           </motion.p>
-          <motion.h1 variants={heroItem} className="mt-3 font-display text-2xl font-black leading-[1.1] sm:mt-4 sm:text-4xl md:text-5xl lg:text-6xl">
+          <motion.h1 variants={heroItem} className="mt-3 font-display text-3xl font-black leading-[1.1] sm:mt-4 sm:text-4xl md:text-5xl lg:text-6xl">
             Tableware that's <span className="text-amber">rare</span> — and renewable.
           </motion.h1>
-          <motion.p variants={heroItem} className="mt-3 max-w-lg text-xs leading-relaxed text-cream/75 sm:mt-4 sm:text-sm md:text-base">
+          <motion.p variants={heroItem} className="mt-3 max-w-lg text-sm leading-relaxed text-cream/75 sm:mt-4 sm:text-sm md:text-base">
             Strong, elegant plates, bowls, containers and trays pressed from pure sugarcane pulp.
             Compostable at end of life, beautiful at every meal in between.
           </motion.p>
           <motion.div variants={heroItem} className="mt-5 flex flex-wrap gap-3 sm:mt-8 sm:gap-3">
-            <Link to="/shop"><Button variant="amber" className="px-5 py-2.5 text-sm sm:px-7 sm:py-3 sm:text-base">Shop the collection</Button></Link>
+            <Link to="/shop"><Button variant="amber" className="px-5 py-3 text-sm sm:px-7 sm:py-3 sm:text-base">Shop the collection</Button></Link>
             <Link to="/about"><Button variant="outline" className="border-cream/40 text-cream text-sm hover:bg-cream hover:text-forest-deep">Why Rare3</Button></Link>
           </motion.div>
           <motion.div variants={heroItem} className="mt-6 flex gap-6 text-center sm:mt-10 sm:gap-8">

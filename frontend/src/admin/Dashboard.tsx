@@ -52,10 +52,10 @@ export function Dashboard() {
 
   return (
     <div>
-      <h1 className="font-display text-2xl font-bold">Dashboard</h1>
+      <h1 className="font-display text-xl font-bold sm:text-2xl">Dashboard</h1>
       <p className="text-sm text-ink/55 dark:text-cream/55">Store performance at a glance.</p>
 
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-4 sm:mt-6 grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Total sales" value={`₹${stats.total_sales.toLocaleString("en-IN")}`} icon="💰" sub="Confirmed+ orders" tone="leaf" />
         <StatCard label="Revenue" value={`₹${stats.revenue.toLocaleString("en-IN")}`} icon="📈" sub="Delivered orders" tone="amber" />
         <StatCard label="Orders" value={stats.total_orders} icon="📦" sub={`${stats.pending_orders} pending`} tone="blue" />

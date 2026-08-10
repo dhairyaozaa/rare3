@@ -1,4 +1,4 @@
-"""Public catalog: categories, brands, products with search/filter/sort."""
+"""Public catalog: categories, products with search/filter/sort."""
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -7,8 +7,8 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import build_page
 from app.core.database import get_db
-from app.models.catalog import Brand, Category, Product
-from app.schemas.catalog import BrandOut, CategoryOut, ProductOut
+from app.models.catalog import Category, Product
+from app.schemas.catalog import CategoryOut, ProductOut
 
 router = APIRouter(tags=["catalog"])
 
@@ -25,7 +25,7 @@ SORT_MAP = {
 
 
 def _product_query(db: Db, *, include_inactive: bool = False):
-    q = db.query(Product).options(selectinload(Product.images), selectinload(Product.category), selectinload(Product.brand))
+    q = db.query(Product).options(selectinload(Product.images), selectinload(Product.category))
     if not include_inactive:
         q = q.filter(Product.is_active.is_(True))
     return q
@@ -65,17 +65,11 @@ def _category_tree(db: Db, include_inactive: bool) -> list[CategoryOut]:
     return roots
 
 
-@router.get("/brands", response_model=list[BrandOut])
-def list_brands(db: Db):
-    return db.query(Brand).filter(Brand.is_active.is_(True)).order_by(Brand.name).all()
-
-
 @router.get("/products")
 def list_products(
     db: Db,
     q: str | None = None,
     category: str | None = None,
-    brand: str | None = None,
     min_price: float | None = None,
     max_price: float | None = None,
     in_stock: bool | None = None,
@@ -104,8 +98,6 @@ def list_products(
                 subtree.append(c.id)
                 stack.extend(c.children)
             query = query.filter(Product.category_id.in_(subtree))
-    if brand:
-        query = query.join(Brand).filter(Brand.slug == brand)
     if min_price is not None:
         query = query.filter(Product.price >= min_price)
     if max_price is not None:
@@ -135,7 +127,7 @@ def suggest_products(db: Db, q: str, limit: int = Query(default=6, ge=1, le=12))
     like = f"%{q.strip()}%"
     rows = (
         _product_query(db)
-        .filter(or_(Product.name.ilike(like), Product.short_description.ilike(like), Product.brand.has(Brand.name.ilike(like))))
+        .filter(or_(Product.name.ilike(like), Product.short_description.ilike(like)))
         .limit(limit)
         .all()
     )

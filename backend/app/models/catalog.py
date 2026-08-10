@@ -1,4 +1,4 @@
-"""Catalog models: categories (nested), brands, products, product images."""
+"""Catalog models: categories (nested), products, product images."""
 from typing import TYPE_CHECKING
 
 from sqlalchemy import (
@@ -42,21 +42,7 @@ class Category(Base):
         node = self
         while node.parent is not None:
             d += 1
-            node = node.parent
-        return d
-
-
-class Brand(Base):
-    __tablename__ = "brands"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(120), unique=True, nullable=False)
-    slug: Mapped[str] = mapped_column(String(140), unique=True, index=True, nullable=False)
-    description: Mapped[str | None] = mapped_column(Text, nullable=True)
-    logo_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
-    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
-
-    products: Mapped[list["Product"]] = relationship(back_populates="brand")
+            node = node.parent        return d
 
 
 class Product(Base):
@@ -64,8 +50,6 @@ class Product(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     category_id: Mapped[int | None] = mapped_column(ForeignKey("categories.id", ondelete="SET NULL"), nullable=True)
-    brand_id: Mapped[int | None] = mapped_column(ForeignKey("brands.id", ondelete="SET NULL"), nullable=True)
-
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     slug: Mapped[str] = mapped_column(String(220), unique=True, index=True, nullable=False)
     sku: Mapped[str] = mapped_column(String(60), unique=True, index=True, nullable=False)
@@ -94,7 +78,7 @@ class Product(Base):
     updated_at: Mapped[DateTime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
 
     category: Mapped["Category | None"] = relationship(back_populates="products")
-    brand: Mapped["Brand | None"] = relationship(back_populates="products")
+
     images: Mapped[list["ProductImage"]] = relationship(
         back_populates="product", cascade="all, delete-orphan", order_by="ProductImage.sort_order"
     )
@@ -121,15 +105,9 @@ class Product(Base):
 
     @property
     def category_name(self) -> str | None:
-        return self.category.name if self.category else None
-
-    @property
+        return self.category.name if self.category else None    @property
     def category_slug(self) -> str | None:
         return self.category.slug if self.category else None
-
-    @property
-    def brand_name(self) -> str | None:
-        return self.brand.name if self.brand else None
 
 
 class ProductImage(Base):

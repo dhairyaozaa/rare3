@@ -1,4 +1,4 @@
-"""Catalog schemas: categories, brands, products."""
+"""Catalog schemas: categories, products."""
 from pydantic import BaseModel, Field
 
 
@@ -26,25 +26,6 @@ class CategoryIn(BaseModel):
     is_active: bool = True
 
 
-# ------------------------------------------------------------------- brands
-class BrandOut(BaseModel):
-    id: int
-    name: str
-    slug: str
-    description: str | None = None
-    logo_url: str | None = None
-    is_active: bool = True
-
-    model_config = {"from_attributes": True}
-
-
-class BrandIn(BaseModel):
-    name: str = Field(min_length=2, max_length=120)
-    description: str | None = None
-    logo_url: str | None = None
-    is_active: bool = True
-
-
 # ------------------------------------------------------------------ products
 class ProductImageOut(BaseModel):
     id: int
@@ -58,7 +39,6 @@ class ProductImageOut(BaseModel):
 
 class ProductBase(BaseModel):
     category_id: int | None = None
-    brand_id: int | None = None
     name: str = Field(min_length=3, max_length=200)
     sku: str = Field(min_length=2, max_length=60)
     short_description: str | None = None
@@ -83,7 +63,6 @@ class ProductCreate(ProductBase):
 
 class ProductUpdate(BaseModel):
     category_id: int | None = None
-    brand_id: int | None = None
     name: str | None = None
     slug: str | None = None
     sku: str | None = None
@@ -113,7 +92,6 @@ class ProductOut(ProductBase):
     primary_image: str | None = None
     category_name: str | None = None
     category_slug: str | None = None
-    brand_name: str | None = None
     images: list[ProductImageOut] = []
 
     model_config = {"from_attributes": True}

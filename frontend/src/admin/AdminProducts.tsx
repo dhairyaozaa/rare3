@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import { adminApi, catalogApi, uploadsApi } from "@/api";
+import { adminApi, uploadsApi } from "@/api";
 import { assetUrl, errorMessage } from "@/api/client";
 import type { Product } from "@/api/types";
 import { Badge, Button, EmptyState, Field, Input, Modal, Select, Skeleton, Spinner, Textarea } from "@/components/ui";
@@ -54,7 +54,7 @@ export function AdminProducts() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold">Products</h1>
+          <h1 className="font-display text-xl font-bold sm:text-2xl">Products</h1>
           <p className="text-sm text-ink/55 dark:text-cream/55">{total} products</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -70,13 +70,13 @@ export function AdminProducts() {
       </div>
 
       {loading ? (
-        <div className="mt-6 grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-          {[0, 1, 2].map((i) => <Skeleton key={i} className="h-56 rounded-2xl" />)}
+        <div className="mt-4 sm:mt-6 grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+          {[0, 1, 2].map((i) => <Skeleton key={i} className="h-48 sm:h-56 rounded-2xl" />)}
         </div>
       ) : items.length === 0 ? (
         <div className="mt-6"><EmptyState icon="🍽️" title="No products found" body="Adjust your search or create a new product." /></div>
       ) : (
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="mt-4 sm:mt-6 grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {items.map((p) => (
             <div key={p.id} className="card overflow-hidden">
               <div className="relative aspect-[4/3] bg-mint dark:bg-forest">
@@ -166,7 +166,7 @@ function RestockModal({ product, onClose, onDone }: { product: Product | null; o
 }
 
 const emptyProduct = {
-  name: "", sku: "", price: 0, discount_percent: 0, stock: 0, category_id: "", brand_id: "",
+  name: "", sku: "", price: 0, discount_percent: 0, stock: 0, category_id: "",
   short_description: "", description: "", is_featured: false, is_trending: false, is_bestseller: false, is_active: true,
 };
 
@@ -174,7 +174,6 @@ function ProductForm({ product, onClose, onSaved }: { product: Product | null; o
   const { toast } = useToast();
   const [form, setForm] = useState(emptyProduct);
   const [cats, setCats] = useState<Array<{ id: number; name: string; parent_id: number | null }>>([]);
-  const [brands, setBrands] = useState<Array<{ id: number; name: string }>>([]);
   const [images, setImages] = useState<Array<{ id?: number; url: string; isNew?: boolean }>>([]);
   const [removedIds, setRemovedIds] = useState<number[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -182,14 +181,13 @@ function ProductForm({ product, onClose, onSaved }: { product: Product | null; o
 
   useEffect(() => {
     adminApi.categories().then((c) => setCats(c.flatMap((x) => [x, ...x.children]))).catch(() => undefined);
-    catalogApi.brands().then(setBrands).catch(() => undefined);
     setImages(product ? (product.images ?? []).map((i) => ({ id: i.id, url: i.url })) : []);
     setRemovedIds([]);
     if (product) {
       setForm({
         name: product.name, sku: product.sku, price: product.price, discount_percent: product.discount_percent,
         stock: product.stock, category_id: product.category_id ? String(product.category_id) : "",
-        brand_id: product.brand_id ? String(product.brand_id) : "", short_description: product.short_description ?? "",
+        short_description: product.short_description ?? "",
         description: product.description ?? "", is_featured: product.is_featured, is_trending: product.is_trending,
         is_bestseller: product.is_bestseller, is_active: product.is_active,
       });
@@ -227,7 +225,6 @@ function ProductForm({ product, onClose, onSaved }: { product: Product | null; o
       const payload = {
         ...form,
         category_id: form.category_id ? Number(form.category_id) : null,
-        brand_id: form.brand_id ? Number(form.brand_id) : null,
         price: Number(form.price),
         discount_percent: Number(form.discount_percent),
         stock: Number(form.stock),
@@ -263,14 +260,6 @@ function ProductForm({ product, onClose, onSaved }: { product: Product | null; o
             <option value="">— none —</option>
             {cats.map((c) => (
               <option key={c.id} value={c.id}>{c.parent_id ? `↳ ${c.name}` : c.name}</option>
-            ))}
-          </Select>
-        </Field>
-        <Field label="Brand">
-          <Select value={form.brand_id} onChange={set("brand_id")}>
-            <option value="">— none —</option>
-            {brands.map((b) => (
-              <option key={b.id} value={b.id}>{b.name}</option>
             ))}
           </Select>
         </Field>

@@ -62,11 +62,11 @@ export function Account() {
   };
 
   return (
-    <div className="container-x py-6 sm:py-8">
+    <div className="container-x py-4 sm:py-6 md:py-8">
       <Breadcrumbs items={[{ label: "Account" }]} />
-      <h1 className="mt-3 font-display text-2xl font-bold sm:text-3xl">My account</h1>
+      <h1 className="mt-3 font-display text-xl font-bold sm:text-2xl md:text-3xl">My account</h1>
 
-      <div className="mt-4 grid gap-4 sm:mt-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+      <div className="mt-3 sm:mt-4 grid gap-4 sm:mt-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
         {/* profile */}
         <form onSubmit={saveProfile} className="card space-y-4 p-6">
           <h2 className="font-display text-lg font-bold">Profile</h2>

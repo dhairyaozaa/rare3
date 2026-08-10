@@ -48,57 +48,57 @@ rare3/
 └── docs/              architecture & schema docs
 ```
 
-## ⚡ One-click launch (Windows)
+## ⚡ Deployment Setup
+
+### How it works
+
+The site is deployed to **GitHub Pages** at https://dhairyaozaa.github.io/rare3/
+The backend API runs locally and is exposed via **ngrok** tunnel.
+
+### Starting the backend
 
 Just **double-click `start.bat`** in the project root — no manual commands needed. It will:
 
-1. Check Python + Node are installed
+1. Check Python is installed
 2. Create the backend virtual environment and install dependencies (first run only)
 3. Create `backend\.env` and seed the database if missing
-4. Start the backend API (port 8000) and the storefront (port 5173) in their own windows
-5. If **ngrok** is installed, start a tunnel to the **API** (port 8000) on your account's static domain — this brings the deployed GitHub Pages store back online — plus a best-effort tunnel to the storefront; it prints the URLs
-6. Open your browser at http://localhost:5173
+4. Start the backend API (port 8000)
+5. If **ngrok** is installed, start a tunnel to the API on your account's static domain
+6. The GitHub Pages site at https://dhairyaozaa.github.io/rare3/ will now work!
 
-> The API tunnel URL is what the GitHub Pages build calls (`VITE_API_URL` in `.github/workflows/deploy.yml`) — keep them in sync in `start.bat`'s `NGROK_API_DOMAIN` if you ever change it.
-> If ngrok isn't installed, the launcher warns but the local servers still work normally.
-> This ngrok account routes every tunnel to its one static domain, and the free plan holds only one tunnel at a time — so the storefront share tunnel usually can't run while the API tunnel is up. That's fine: the deployed storefront is already public at https://dhairyaozaa.github.io/rare3/ (it just needs the API tunnel running). Closing the "Rare3 ngrok" windows stops the tunnels.
+> **Important:** The ngrok domain in `start.bat` must match the `VITE_API_URL` in `.github/workflows/deploy.yml`
 
-To stop everything, either press **`S` + Enter** in the launcher window, or double-click **`stop.bat`** — which works even if the launcher window is already closed. Closing the two server windows also stops them.
+### Stopping the backend
 
-## 🚀 Quick start (local dev)
+Double-click **`stop.bat`** to stop the backend and ngrok tunnel.
 
-### 1. Backend
+### Live site
+
+Once `start.bat` is running with ngrok active:
+- **Storefront**: https://dhairyaozaa.github.io/rare3/
+- **API docs**: https://quench-preteen-catalyze.ngrok-free.dev/docs
+- **Admin login**: admin@rare3.com / admin123
+
+## 🚀 Quick start
+
+### 1. Backend (required)
 
 ```bash
 cd backend
 python -m venv .venv && source .venv/Scripts/activate   # Windows; or .venv/bin/activate
 pip install -r requirements.txt
-python -m app.seed            # creates SQLite db, tables, admin & demo users (no demo catalog - built via the admin panel)
+python -m app.seed            # creates SQLite db, tables, admin & demo users
 uvicorn app.main:app --reload --port 8000
 ```
 
-- API docs (Swagger): http://localhost:8000/docs
-- Seeded admin: `admin@rare3.com` / `admin123` — change in production!
+Or just run `start.bat` on Windows — it handles everything automatically.
 
-### 2. Frontend
+### 2. Access the site
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-- Storefront: http://localhost:5173
-- Admin: http://localhost:5173/admin (sign in with the seeded admin)
-
-### 3. Production (Docker)
-
-```bash
-cp .env.example .env          # fill secrets
-docker compose up --build -d
-```
-
-Nginx serves the frontend build and proxies `/api` + `/uploads` to the API.
+- **Live site**: https://dhairyaozaa.github.io/rare3/
+- **API docs**: http://localhost:8000/docs (or via ngrok)
+- **Admin**: https://dhairyaozaa.github.io/rare3/admin
+- **Seeded admin**: `admin@rare3.com` / `admin123`
 
 ## 🔐 Security notes
 

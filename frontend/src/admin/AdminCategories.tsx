@@ -41,13 +41,13 @@ export function AdminCategories() {
     <div>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold">Categories</h1>
+          <h1 className="font-display text-xl font-bold sm:text-2xl">Categories</h1>
           <p className="text-sm text-ink/55 dark:text-cream/55">Organize the catalog — parent categories nest children.</p>
         </div>
         <Button onClick={() => setCreating(true)}>+ New category</Button>
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-4 sm:mt-6 grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {cats.map((c) => (
           <div key={c.id} className="card p-5">
             <div className="flex items-center justify-between">

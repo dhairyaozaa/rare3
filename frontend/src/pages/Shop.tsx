@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 
 import { catalogApi } from "@/api";
-import type { Brand, Category, Product } from "@/api/types";
+import type { Category, Product } from "@/api/types";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Button, EmptyState, Select, Spinner } from "@/components/ui";
@@ -23,7 +23,7 @@ export function Shop() {
   const [params, setParams] = useSearchParams();
   const q = params.get("q") ?? "";
   const category = params.get("category") ?? "";
-  const brand = params.get("brand") ?? "";
+
   const sort = params.get("sort") ?? "popularity";
   const min = params.get("min") ?? "";
   const max = params.get("max") ?? "";
@@ -39,7 +39,7 @@ export function Shop() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [cats, setCats] = useState<Category[]>([]);
-  const [brands, setBrands] = useState<Brand[]>([]);
+
   const [qInput, setQInput] = useState(q);
   const debouncedQ = useDebounce(qInput, 350);
   const sentinel = useRef<HTMLDivElement>(null);
@@ -48,7 +48,6 @@ export function Shop() {
 
   useEffect(() => {
     catalogApi.categories().then(setCats).catch(() => undefined);
-    catalogApi.brands().then(setBrands).catch(() => undefined);
   }, []);
 
   useEffect(() => {
@@ -65,7 +64,7 @@ export function Shop() {
       const data = await catalogApi.products({
         q: q || undefined,
         category: category || undefined,
-        brand: brand || undefined,
+
         min_price: min || undefined,
         max_price: max || undefined,
         rating: rating || undefined,
@@ -95,7 +94,7 @@ export function Shop() {
     setPage(1);
     void fetchPage(1, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, category, brand, sort, min, max, rating, inStock, onDiscount, featured, trending]);
+  }, [q, category, sort, min, max, rating, inStock, onDiscount, featured, trending]);
 
   // infinite scroll
   useEffect(() => {
@@ -123,15 +122,15 @@ export function Shop() {
   };
 
   const clearFilters = () => setParams(new URLSearchParams());
-  const activeFilters = [min, max, rating, inStock, onDiscount, brand, category].filter(Boolean).length;
+  const activeFilters = [min, max, rating, inStock, onDiscount, category].filter(Boolean).length;
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   return (
-    <div className="container-x py-8">
+    <div className="container-x py-6 sm:py-8">
       <Breadcrumbs items={[{ label: "Shop" }]} />
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold sm:text-3xl">{q ? `Results for “${q}”` : "Shop all"}</h1>
+          <h1 className="font-display text-xl font-bold sm:text-2xl md:text-3xl">{q ? `Results for “${q}”` : "Shop all"}</h1>
           <p className="mt-1 text-sm text-ink/55 dark:text-cream/55">{total} products</p>
         </div>
         <div className="flex items-center gap-3">
@@ -186,11 +185,6 @@ export function Shop() {
                     <FilterOption key={c.id} label={c.name} active={category === c.slug} onClick={() => setParam("category", c.slug)} />
                   ))}
                 </FilterGroup>
-                <FilterGroup title="Brand">
-                  {brands.map((b) => (
-                    <FilterOption key={b.id} label={b.name} active={brand === b.slug} onClick={() => setParam("brand", brand === b.slug ? "" : b.slug)} />
-                  ))}
-                </FilterGroup>
                 <FilterGroup title="Price (₹)">
                   <div className="flex items-center gap-2">
                     <input type="number" min={0} placeholder="Min" value={min} onChange={(e) => setParam("min", e.target.value)} className="input" />
@@ -223,9 +217,9 @@ export function Shop() {
         )}
       </AnimatePresence>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[240px_1fr]">
+      <div className="mt-4 sm:mt-6 grid gap-6 sm:gap-8 lg:grid-cols-[240px_1fr]">
         {/* sidebar - desktop only */}
-        <aside className="hidden space-y-6 lg:sticky lg:top-28 lg:block lg:self-start">
+        <aside className="hidden space-y-5 lg:sticky lg:top-28 lg:block lg:self-start">
           <div>
             <label className="label">Search</label>
             <input value={qInput} onChange={(e) => setQInput(e.target.value)} placeholder="Search products…" className="input" />
@@ -235,12 +229,6 @@ export function Shop() {
             <FilterOption label="All" active={!category} onClick={() => setParam("category", "")} />
             {cats.flatMap((c) => [c, ...c.children]).map((c) => (
               <FilterOption key={c.id} label={c.name} active={category === c.slug} onClick={() => setParam("category", c.slug)} />
-            ))}
-          </FilterGroup>
-
-          <FilterGroup title="Brand">
-            {brands.map((b) => (
-              <FilterOption key={b.id} label={b.name} active={brand === b.slug} onClick={() => setParam("brand", brand === b.slug ? "" : b.slug)} />
             ))}
           </FilterGroup>
 

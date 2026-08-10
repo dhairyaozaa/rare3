@@ -35,10 +35,10 @@ export function Orders() {
   }, [status]);
 
   return (
-    <div className="container-x py-6 sm:py-8">
+    <div className="container-x py-4 sm:py-6 md:py-8">
       <Breadcrumbs items={[{ label: "Orders" }]} />
       <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-2xl font-bold sm:text-3xl">My orders</h1>
+        <h1 className="font-display text-xl font-bold sm:text-2xl md:text-3xl">My orders</h1>
         <Select value={status} onChange={(e) => setStatus(e.target.value)} className="w-40 sm:w-44">
           <option value="">All statuses</option>
           {Object.entries(STATUS_LABELS).map(([v, l]) => (
@@ -47,7 +47,7 @@ export function Orders() {
         </Select>
       </div>
 
-      <div className="mt-6 space-y-4">
+      <div className="mt-4 sm:mt-6 space-y-3 sm:space-y-4">
         {loading && [0, 1].map((i) => <Skeleton key={i} className="h-32 w-full rounded-2xl" />)}
         {!loading && orders.length === 0 && (
           <EmptyState icon="📦" title="No orders yet" body="When you place an order, it will show up here with live tracking." action={<Link to="/shop"><Button>Start shopping</Button></Link>} />

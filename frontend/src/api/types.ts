@@ -24,15 +24,6 @@ export interface Category {
   children: Category[];
 }
 
-export interface Brand {
-  id: number;
-  name: string;
-  slug: string;
-  description: string | null;
-  logo_url: string | null;
-  is_active: boolean;
-}
-
 export interface ProductImage {
   id: number;
   url: string;
@@ -44,7 +35,6 @@ export interface ProductImage {
 export interface Product {
   id: number;
   category_id: number | null;
-  brand_id: number | null;
   name: string;
   slug: string;
   sku: string;
@@ -69,7 +59,6 @@ export interface Product {
   primary_image: string | null;
   category_name: string | null;
   category_slug: string | null;
-  brand_name: string | null;
   images: ProductImage[];
   related?: Product[];
 }

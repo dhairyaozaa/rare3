@@ -68,7 +68,7 @@ const badgeTones: Record<string, string> = {
 
 export function Badge({ tone = "slate", children, className = "" }: { tone?: string; children: ReactNode; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${badgeTones[tone] ?? badgeTones.slate} ${className}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${badgeTones[tone] ?? badgeTones.slate} ${className}`}>
       {children}
     </span>
   );
@@ -278,11 +278,11 @@ export function StatCard({ label, value, icon, sub, tone = "leaf" }: { label: st
     red: "bg-gradient-to-br from-red-500 to-red-500/80",
   };
   return (
-    <div className="card card-hover group flex items-center gap-4 p-5 transition-all duration-300">
-      <span className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br text-2xl shadow-md transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 ${iconBg[tone] ?? iconBg.leaf}`}>{icon}</span>
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-ink/50 dark:text-cream/50">{label}</p>
-        <p className="font-display text-2xl font-bold transition-colors duration-200 group-hover:text-leaf dark:group-hover:text-amber">{value}</p>
+    <div className="card card-hover group flex items-center gap-3 sm:gap-4 p-4 sm:p-5 transition-all duration-300">
+      <span className={`flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl bg-gradient-to-br text-xl sm:text-2xl shadow-md transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 ${iconBg[tone] ?? iconBg.leaf}`}>{icon}</span>
+      <div className="min-w-0">
+        <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-ink/50 dark:text-cream/50">{label}</p>
+        <p className="font-display text-xl sm:text-2xl font-bold transition-colors duration-200 group-hover:text-leaf dark:group-hover:text-amber">{value}</p>
         {sub && <p className="text-xs text-ink/45 dark:text-cream/45">{sub}</p>}
       </div>
     </div>

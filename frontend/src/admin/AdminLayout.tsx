@@ -269,7 +269,7 @@ export function AdminLayout() {
             Rare3 <span className="text-amber">Admin</span>
           </motion.span>
         </motion.div>
-        <div className="p-4 sm:p-6 lg:p-8">
+        <div className="p-3 sm:p-4 md:p-6 lg:p-8">
           <Outlet />
         </div>
       </main>

@@ -3,7 +3,6 @@ import type {
   Address,
   AdminReview,
   AdminUser,
-  Brand,
   Cart,
   Category,
   Coupon,
@@ -21,7 +20,6 @@ import type {
 export const catalogApi = {
   categories: (includeInactive = false) =>
     client.get<Category[]>("/categories", { params: { include_inactive: includeInactive } }).then((r) => r.data),
-  brands: () => client.get<Brand[]>("/brands").then((r) => r.data),
   products: (params: Record<string, string | number | boolean | undefined>) =>
     client.get<Page<Product>>("/products", { params }).then((r) => r.data),
   home: () => client.get<HomeProducts>("/products/home").then((r) => r.data),

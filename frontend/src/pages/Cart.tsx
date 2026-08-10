@@ -92,11 +92,11 @@ export function Cart() {
   const totalAfterCoupon = Math.max(cart.grand_total - couponDiscount, 0);
 
   return (
-    <div className="container-x py-8">
+    <div className="container-x py-6 sm:py-8">
       <Breadcrumbs items={[{ label: "Cart" }]} />
-      <h1 className="mt-3 font-display text-3xl font-bold">Shopping cart</h1>
+      <h1 className="mt-3 font-display text-2xl font-bold sm:text-3xl">Shopping cart</h1>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_360px]">
+      <div className="mt-4 sm:mt-6 grid gap-6 sm:gap-8 lg:grid-cols-[1fr_360px]">
         <div className="space-y-3">
           {active.map((line) => (
             <div key={line.product.id} className="card card-hover flex gap-3 p-3 sm:gap-4 sm:p-4">

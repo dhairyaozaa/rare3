@@ -143,13 +143,11 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
               <Badge tone="red">Out of stock</Badge>
             </div>
           )}
-        </div>
-        <div className="p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-leaf/70 dark:text-mint/60">{product.brand_name ?? "Rare3"}</p>
-          <h3 className="mt-1 line-clamp-2 min-h-10 text-sm font-semibold leading-snug transition-colors duration-200 group-hover:text-leaf dark:group-hover:text-amber">{product.name}</h3>
+        </div>        <div className="p-3 sm:p-4">
+          <h3 className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm sm:text-[0.9375rem] font-semibold leading-snug transition-colors duration-200 group-hover:text-leaf dark:group-hover:text-amber">{product.name}</h3>
           <div className="mt-2 flex items-center justify-between">
             <div className="flex items-baseline gap-2">
-              <span className="font-display text-lg font-bold text-forest dark:text-amber">₹{product.final_price.toLocaleString("en-IN")}</span>
+              <span className="font-display text-base sm:text-lg font-bold text-forest dark:text-amber">₹{product.final_price.toLocaleString("en-IN")}</span>
               {discount && <span className="text-xs text-ink/40 line-through">₹{product.price.toLocaleString("en-IN")}</span>}
             </div>
             <Rating value={product.avg_rating} count={product.rating_count} />
@@ -163,7 +161,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
             <button
               onClick={quickAdd}
               disabled={!product.is_in_stock || adding}
-              className="ml-auto cursor-pointer rounded-full border border-forest/25 px-4 py-2 text-xs font-semibold text-forest transition-all duration-200 hover:bg-forest hover:text-cream hover:shadow-md active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 dark:border-cream/25 dark:text-cream dark:hover:bg-cream dark:hover:text-forest-deep"
+              className="ml-auto cursor-pointer rounded-full border border-forest/25 px-3 sm:px-4 py-2 text-xs font-semibold text-forest transition-all duration-200 hover:bg-forest hover:text-cream hover:shadow-md active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 dark:border-cream/25 dark:text-cream dark:hover:bg-cream dark:hover:text-forest-deep"
             >
               {adding ? "Adding…" : "Add to cart"}
             </button>

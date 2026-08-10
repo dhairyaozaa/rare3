@@ -101,10 +101,10 @@
 
 @layer components {
   .container-x {
-    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-base font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer;
   }
   .btn-primary {
     @apply bg-forest text-cream hover:bg-leaf hover:shadow-lift active:scale-[0.98];
@@ -122,13 +122,13 @@
     @apply bg-red-700 text-white hover:bg-red-800;
   }
   .input {
-    @apply w-full rounded-xl border border-ink/15 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/40 transition focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/30 dark:border-cream/20 dark:bg-cream/5 dark:text-cream dark:placeholder:text-cream/30;
+    @apply w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-base text-ink placeholder:text-ink/40 transition focus:border-leaf focus:outline-none focus:ring-2 focus:ring-leaf/30 dark:border-cream/20 dark:bg-cream/5 dark:text-cream dark:placeholder:text-cream/30;
   }
   .label {
     @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink/70 dark:text-cream/60;
   }
   .card {
-    @apply rounded-2xl border border-ink/10 bg-white shadow-card dark:border-cream/10 dark:bg-forest;
+    @apply rounded-2xl border border-ink/10 bg-white shadow-card dark:border-cream/10 dark:bg-forest overflow-hidden;
   }
   .chip {
     @apply inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white px-3 py-1.5 text-xs font-medium text-ink/80 dark:border-cream/15 dark:bg-cream/5 dark:text-cream/80;
@@ -276,11 +276,11 @@
   /* Mobile-friendly touch targets */
   @media (pointer: coarse) {
     .btn, a, button {
-      min-height: 44px;
-      min-width: 44px;
+      min-height: 48px;
+      min-width: 48px;
     }
     .input {
-      min-height: 44px;
+      min-height: 48px;
       font-size: 16px; /* Prevents zoom on iOS */
     }
   }
@@ -293,33 +293,47 @@
     }
     body {
       -webkit-tap-highlight-color: transparent;
+      font-size: 16px;
+      line-height: 1.6;
     }
     /* Better mobile typography */
     .section-title {
-      font-size: 1.375rem;
+      font-size: 1.5rem;
       line-height: 1.3;
     }
     /* Tighter spacing on mobile */
     .container-x {
-      padding-left: 1rem;
-      padding-right: 1rem;
+      padding-left: 1.25rem;
+      padding-right: 1.25rem;
     }
     /* Improve card readability on mobile */
     .card {
       border-radius: 1rem;
+    }
+    .label {
+      font-size: 0.8125rem;
+    }
+    h1 {
+      font-size: 1.5rem;
+    }
+    h2 {
+      font-size: 1.25rem;
+    }
+    h3 {
+      font-size: 1.125rem;
     }
   }
 
   /* Extra small screens */
   @media (max-width: 360px) {
     .container-x {
-      padding-left: 0.75rem;
-      padding-right: 0.75rem;
+      padding-left: 1rem;
+      padding-right: 1rem;
     }
     .btn {
       padding-left: 1rem;
       padding-right: 1rem;
-      font-size: 0.8125rem;
+      font-size: 0.9375rem;
     }
   }
 

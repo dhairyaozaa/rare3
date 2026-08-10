@@ -108,7 +108,7 @@ export function ProductDetail() {
   const discount = product.discount_percent > 0;
 
   return (
-    <div className="container-x py-6 sm:py-8">
+    <div className="container-x py-4 sm:py-6 md:py-8">
       <Breadcrumbs
         items={[
           ...(product.category_name
@@ -118,7 +118,7 @@ export function ProductDetail() {
         ]}
       />
 
-      <div className="mt-4 grid gap-6 sm:mt-6 lg:grid-cols-2 lg:gap-10">
+      <div className="mt-3 sm:mt-4 grid gap-5 sm:gap-6 lg:grid-cols-2 lg:gap-10">
         {/* gallery */}
         <div>
           <div
@@ -154,15 +154,15 @@ export function ProductDetail() {
 
         {/* info */}
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-leaf dark:text-amber">{product.brand_name ?? "Rare3"} · SKU {product.sku}</p>
-          <h1 className="mt-2 font-display text-3xl font-bold leading-tight sm:text-4xl">{product.name}</h1>
+          <p className="text-xs font-bold uppercase tracking-widest text-leaf dark:text-amber">SKU {product.sku}</p>
+          <h1 className="mt-2 font-display text-2xl font-bold leading-tight sm:text-3xl md:text-4xl">{product.name}</h1>
           <div className="mt-3 flex items-center gap-3">
             <Rating value={product.avg_rating} count={product.rating_count} size={16} />
             <Link to="#reviews" className="text-sm text-leaf underline-offset-2 hover:underline dark:text-amber">{reviews.length} reviews</Link>
           </div>
 
-          <div className="mt-5 flex items-end gap-3">
-            <span className="font-display text-4xl font-bold">₹{product.final_price.toLocaleString("en-IN")}</span>
+          <div className="mt-4 sm:mt-5 flex items-end gap-3">
+            <span className="font-display text-3xl sm:text-4xl font-bold">₹{product.final_price.toLocaleString("en-IN")}</span>
             {discount && (
               <>
                 <span className="text-lg text-ink/40 line-through dark:text-cream/40">₹{product.price.toLocaleString("en-IN")}</span>
@@ -171,7 +171,7 @@ export function ProductDetail() {
             )}
           </div>
 
-          <p className="mt-4 leading-relaxed text-ink/70 dark:text-cream/70">{product.short_description ?? product.description}</p>
+          <p className="mt-3 sm:mt-4 leading-relaxed text-sm sm:text-base text-ink/70 dark:text-cream/70">{product.short_description ?? product.description}</p>
 
           <div className="mt-5 flex flex-wrap gap-2">
             <Badge tone={product.is_in_stock ? "green" : "red"}>{product.is_in_stock ? `In stock · ${product.stock} available` : "Out of stock"}</Badge>
@@ -180,7 +180,7 @@ export function ProductDetail() {
             {product.is_bestseller && <Badge tone="green">Best seller</Badge>}
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-4 sm:mt-6 flex flex-wrap items-center gap-3">
             <div className="flex items-center rounded-full border border-ink/15 dark:border-cream/25">
               <button onClick={() => setQty((v) => Math.max(1, v - 1))} className="cursor-pointer px-4 py-2.5 text-lg font-bold transition hover:text-leaf active:scale-90" aria-label="Decrease">−</button>
               <span className="w-10 text-center font-semibold">{qty}</span>
