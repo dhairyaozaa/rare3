@@ -42,7 +42,7 @@ jobs:
         env:
           # start.bat updates this URL automatically with your current
           # Cloudflare Tunnel URL. Just run start.bat, then commit & push.
-          VITE_API_URL: https://your-tunnel-url.trycloudflare.com/api/v1
+          VITE_API_URL: https://caps-losses-recognize-routing.trycloudflare.com/api/v1
 
       # GitHub Pages has no SPA rewrite: any deep link would 404.
       # Serving index.html as 404.html makes the router take over instead.
