@@ -2,7 +2,51 @@ import axios, { AxiosError } from "axios";
 
 import type { ApiErrorDetail } from "./types";
 
-export const API_BASE = import.meta.env.VITE_API_URL || "/api/v1";
+const API_OVERRIDE_KEY = "rare3_api_base";
+// A stale override silently beats a freshly redeployed URL, so auto-expire it
+// after a week - long enough for a tunnel session, short enough to self-heal
+// if you forget to clear it after the tunnel URL changes again.
+const API_OVERRIDE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+interface ApiOverride {
+  url: string;
+  setAt: number;
+}
+
+function storedApiBase(): string | null {
+  try {
+    const raw = localStorage.getItem(API_OVERRIDE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as ApiOverride;
+    if (typeof parsed.url !== "string" || !/^https?:\/\//.test(parsed.url)) return null;
+    if (!parsed.setAt || Date.now() - parsed.setAt > API_OVERRIDE_MAX_AGE_MS) {
+      localStorage.removeItem(API_OVERRIDE_KEY);
+      return null;
+    }
+    return parsed.url;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Point the storefront at a different backend at runtime without rebuilding.
+ *
+ * The Cloudflare Tunnel URL (start.bat) changes on every restart, so after a
+ * restart you can set the new URL here and it takes effect after reloading:
+ *   setApiBaseOverride("https://xxxx.trycloudflare.com/api/v1")
+ * Pass null to revert to the URL baked into the build (VITE_API_URL).
+ */
+export function setApiBaseOverride(url: string | null): void {
+  if (url) {
+    localStorage.setItem(API_OVERRIDE_KEY, JSON.stringify({ url, setAt: Date.now() }));
+  } else {
+    localStorage.removeItem(API_OVERRIDE_KEY);
+  }
+}
+
+export const API_BASE: string =
+  storedApiBase() || import.meta.env.VITE_API_URL || "/api/v1";
 
 /**
  * Resolve backend-relative asset URLs (e.g. "/uploads/products/x.jpg") to an

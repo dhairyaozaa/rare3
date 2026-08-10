@@ -25,6 +25,11 @@ uploads/*
 !uploads/.gitkeep
 catalogue_extract.txt
 
+# Cloudflare Tunnel (local artifacts - never commit these)
+cloudflared.exe
+cloudflared.log
+tunnel-url.txt
+
 # Logs / OS
 *.log
 .DS_Store

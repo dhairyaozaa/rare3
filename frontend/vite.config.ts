@@ -16,6 +16,13 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true,
+    // In dev (npm run dev) the browser talks to the Vite server same-origin
+    // and these proxies forward /api and /uploads to the local backend,
+    // so the storefront works without setting VITE_API_URL.
+    proxy: {
+      "/api": { target: "http://127.0.0.1:8000", changeOrigin: true },
+      "/uploads": { target: "http://127.0.0.1:8000", changeOrigin: true },
+    },
   },
   build: {
     sourcemap: false,

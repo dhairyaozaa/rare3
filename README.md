@@ -48,69 +48,111 @@ rare3/
 └── docs/              architecture & schema docs
 ```
 
-## ⚡ Deployment Setup
+## ⚡ How It Works
 
-### Architecture
+- **Frontend** → deployed to **GitHub Pages** at https://dhairyaozaa.github.io/rare3/
+- **Backend** → runs **only on your laptop**, exposed to the internet via a
+  **Cloudflare Tunnel** (free, no account needed)
+- **Database** → SQLite, stored on your laptop
 
-- **Frontend**: Deployed to **GitHub Pages** at https://dhairyaozaa.github.io/rare3/
-- **Backend**: Deployed to **Render** (free hosting) at a permanent URL
-- **Database**: SQLite (stored on Render's disk)
+The frontend talks to the backend at a public `https://*.trycloudflare.com` URL.
+That URL is baked into the frontend at build time through `VITE_API_URL`, and
+`start.bat` keeps `.github/workflows/deploy.yml` in sync automatically.
 
-### Deploy the Backend to Render
+## 🚀 Quick Start
 
-1. **Create a Render account** at https://render.com
-2. **Connect your GitHub repository**
-3. **Create a new Web Service**:
-   - Select your repository
-   - Set **Runtime** to Python
-   - Set **Build Command**: `pip install -r backend/requirements.txt`
-   - Set **Start Command**: `cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-   - Set **Environment Variables**:
-     - `ENVIRONMENT` = `production`
-     - `SECRET_KEY` = (generate a strong random key)
-     - `DATABASE_URL` = `sqlite:///./rare3.db`
-4. **Deploy** and note your service URL (e.g., `https://rare3-api.onrender.com`)
+### Step 1 — Start the backend + tunnel
 
-### Update the Frontend to Connect to Your Backend
+Double-click **`start.bat`**. It will:
 
-1. Open `.github/workflows/deploy.yml`
-2. Update `VITE_API_URL` with your Render URL:
-   ```yaml
-   VITE_API_URL: https://your-service-name.onrender.com/api/v1
-   ```
-3. Commit and push to trigger a new deployment
+1. Create the Python venv and install backend dependencies (first run)
+2. Start the API on `http://127.0.0.1:8000` — bound to your laptop **only**
+3. Download `cloudflared` (first run only) and open a Cloudflare Tunnel
+4. Detect the new public URL and **auto-update `.github/workflows/deploy.yml`**
+5. Ask whether you want to commit & push that URL to GitHub right away
 
-### Local Development
+### Step 2 — Deploy the URL to GitHub Pages
 
-Double-click **`start.bat`** to run both frontend and backend locally:
-- Frontend: http://localhost:5173
-- Backend: http://localhost:8000
-- API docs: http://localhost:8000/docs
-
-Double-click **`stop.bat`** to stop all servers.
-
-## 🚀 Quick start
-
-### 1. Local Development
-
-Just run `start.bat` on Windows — it handles everything automatically:
+The tunnel URL changes every restart, so after each `start.bat` run the
+frontend must be rebuilt with the new URL. Answer **`y`** when `start.bat`
+asks, or do it yourself:
 
 ```bash
-# Or manually:
+git add .github/workflows/deploy.yml
+git commit -m "Update API URL"
+git push
+```
+
+GitHub Actions rebuilds and deploys the site (2–3 minutes).
+
+> 💡 **Skip the rebuild?** While the tunnel URL is unchanged you never need to
+> redeploy. After a restart you can also point the **already-deployed** site at
+> the new backend in seconds — open the browser console on the deployed site
+> and run:
+>
+> ```js
+> localStorage.setItem("rare3_api_base", "https://xxxx.trycloudflare.com/api/v1")
+> ```
+>
+> then refresh the page. The override auto-expires after a week; clear it any
+> time with `localStorage.removeItem("rare3_api_base")` to revert to the
+> baked-in URL.
+
+### Step 3 — Use the site
+
+- **Store**: https://dhairyaozaa.github.io/rare3/
+- **Admin**: https://dhairyaozaa.github.io/rare3/admin
+- **Login**: `admin@rare3.com` / `admin123`
+
+> ⚠️ Keep the `start.bat` window **and** the tunnel window open while using
+> the site — the backend lives on your laptop. When you're done, double-click
+> **`stop.bat`**.
+
+## 🛠 Local Development
+
+For frontend-only work you don't need the tunnel at all — the Vite dev server
+proxies `/api` and `/uploads` to the local backend:
+
+```bash
+# Terminal 1 — backend
 cd backend
 python -m venv .venv && source .venv/Scripts/activate
 pip install -r requirements.txt
 python -m app.seed
 uvicorn app.main:app --reload --port 8000
+
+# Terminal 2 — frontend
+cd frontend
+npm install
+npm run dev        # http://localhost:5173
 ```
 
-### 2. Access the site
+## 🧰 Troubleshooting
 
-- **Live site**: https://dhairyaozaa.github.io/rare3/
-- **Local frontend**: http://localhost:5173
-- **Local API docs**: http://localhost:8000/docs
-- **Admin**: https://dhairyaozaa.github.io/rare3/admin
-- **Seeded admin**: `admin@rare3.com` / `admin123`
+| Symptom | Fix |
+|---|---|
+| Site loads but API calls fail | The tunnel URL changed → redeploy (Step 2) or set the `rare3_api_base` override above |
+| CORS errors in the browser console | The backend isn't running, or it's an old process — re-run `start.bat`. Tunnel origins are allow-listed via `CORS_ORIGIN_REGEX` in `backend/app/core/config.py` |
+| `npm ci` fails in GitHub Actions | `frontend/package-lock.json` must be committed (lockfile install) |
+| Logged out after a tunnel URL change | The httpOnly refresh cookie is scoped to the old `*.trycloudflare.com` host — just log in again |
+| Backend won't start | Check the "Rare3 Backend" window. `.env` must stay `ENVIRONMENT=development` (production mode refuses the default secret key) |
+
+## 🔒 Want one permanent URL?
+
+Quick tunnels (`*.trycloudflare.com`) change on every restart. With a free
+[Cloudflare account](https://dash.cloudflare.com) and a domain you can run a
+**named tunnel** that keeps the same URL forever — set `VITE_API_URL` once and
+never redeploy again:
+
+```bash
+cloudflared tunnel login
+cloudflared tunnel create rare3
+cloudflared tunnel route dns rare3 rare3.example.com
+cloudflared tunnel run rare3   # defaults to http://localhost:8000
+```
+
+See https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/
+for details.
 
 ## 🔐 Security notes
 

@@ -42,7 +42,8 @@ class Category(Base):
         node = self
         while node.parent is not None:
             d += 1
-            node = node.parent        return d
+            node = node.parent
+        return d
 
 
 class Product(Base):
@@ -105,7 +106,9 @@ class Product(Base):
 
     @property
     def category_name(self) -> str | None:
-        return self.category.name if self.category else None    @property
+        return self.category.name if self.category else None
+
+    @property
     def category_slug(self) -> str | None:
         return self.category.slug if self.category else None
 

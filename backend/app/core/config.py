@@ -24,19 +24,21 @@ class Settings(BaseSettings):
     # CORS
     # NoDecode: accept a comma-separated string from .env (e.g. "a.com,b.com")
     # instead of requiring pydantic-settings to JSON-decode the list.
-    # NOTE: entries are matched literally by the CORS middleware, so ngrok
-    # tunnel origins must be matched via CORS_ORIGIN_REGEX instead.
+    # NOTE: entries are matched literally by the CORS middleware, so tunnel
+    # origins (Cloudflare / ngrok) must be matched via CORS_ORIGIN_REGEX below.
     CORS_ORIGINS: Annotated[List[str], NoDecode] = [
         # Live storefront deployed to GitHub Pages
         "https://dhairyaozaa.github.io",
-        "https://dhairyaozaa.github.io/rare3",
-        # Local development (for testing)
+        # Local development (Vite dev server, proxied to the local API)
         "http://localhost:5173",
+        "http://127.0.0.1:5173",
         "http://localhost:3000",
     ]
 
-    # ngrok tunnels (any subdomain of ngrok's free/public domains)
-    CORS_ORIGIN_REGEX: str = r"https://.*\.ngrok-free\.(app|dev)|https://.*\.ngrok\.io"
+    # Tunnels exposing the laptop backend (any subdomain of these public hosts):
+    #   - Cloudflare quick tunnels (used by start.bat) -> https://<id>.trycloudflare.com
+    #   - ngrok free tunnels -> https://<id>.ngrok-free.app / ngrok.io
+    CORS_ORIGIN_REGEX: str = r"https://[a-z0-9-]+\.trycloudflare\.com|https://.*\.(ngrok-free\.(app|dev)|ngrok\.io)"
 
     # Storage
     UPLOAD_DIR: str = "../uploads"

@@ -3,7 +3,6 @@ name: Deploy to GitHub Pages
 # IMPORTANT: this workflow deploys with actions/deploy-pages, which requires
 # GitHub Pages to be enabled in the repo settings with Source = "GitHub Actions":
 #   https://github.com/dhairyaozaa/rare3/settings/pages
-# Without that, the deploy step fails with "Failed to create deployment (status: 404)".
 
 on:
   push:
@@ -41,13 +40,12 @@ jobs:
         working-directory: frontend
         run: npm run build
         env:
-          # UPDATE THIS URL after deploying your backend!
-          # Replace YOUR_RENDER_URL with your actual Render deployment URL
-          # Example: VITE_API_URL: https://rare3-api.onrender.com/api/v1
-          VITE_API_URL: https://rare3-api.onrender.com/api/v1
+          # start.bat updates this URL automatically with your current
+          # Cloudflare Tunnel URL. Just run start.bat, then commit & push.
+          VITE_API_URL: https://your-tunnel-url.trycloudflare.com/api/v1
 
-      # GitHub Pages has no SPA rewrite: any deep link (e.g. /rare3/shop) would
-      # 404. Serving index.html as 404.html makes the router take over instead.
+      # GitHub Pages has no SPA rewrite: any deep link would 404.
+      # Serving index.html as 404.html makes the router take over instead.
       - name: Add SPA fallback for GitHub Pages
         working-directory: frontend
         run: cp dist/index.html dist/404.html

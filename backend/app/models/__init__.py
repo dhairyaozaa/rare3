@@ -1,6 +1,6 @@
 """ORM models package — import all models so metadata is complete."""
 from app.models.user import Address, PasswordResetToken, User
-from app.models.catalog import Brand, Category, Product, ProductImage
+from app.models.catalog import Category, Product, ProductImage
 from app.models.inventory import Inventory, InventoryHistory
 from app.models.order import Order, OrderItem, Payment
 from app.models.marketing import (
@@ -14,7 +14,6 @@ from app.models.marketing import (
 
 __all__ = [
     "Address",
-    "Brand",
     "CartItem",
     "Category",
     "Coupon",
