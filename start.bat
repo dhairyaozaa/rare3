@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title Rare3 - Start Backend + Ngrok
+title Rare3 - Local Development
 color 0B
 chcp 65001 >nul
 
@@ -9,8 +9,7 @@ set "ROOT=%~dp0"
 
 echo.
 echo   ==========================================================
-echo      R A R E 3   -   Start Backend + Ngrok
-echo      Frontend: https://dhairyaozaa.github.io/rare3/
+echo      R A R E 3   -   Local Development
 echo   ==========================================================
 echo.
 
@@ -28,7 +27,16 @@ if not defined PY (
 )
 echo   [OK] Python found
 
-REM ---- 2. Backend virtual environment ---------------------------
+REM ---- 2. Check Node ---------------------------------------------
+where node >nul 2>&1
+if errorlevel 1 (
+  echo   [ERROR] Node.js was not found on this machine.
+  pause
+  exit /b 1
+)
+echo   [OK] Node.js found
+
+REM ---- 3. Backend virtual environment ---------------------------
 set "VPY=%ROOT%backend\.venv\Scripts\python.exe"
 if not exist "%VPY%" (
   echo   Creating Python virtual environment...
@@ -48,7 +56,7 @@ if errorlevel 1 (
   exit /b 1
 )
 
-REM ---- 3. Backend .env -------------------------------------------
+REM ---- 4. Backend .env -------------------------------------------
 if not exist "%ROOT%backend\.env" (
   if exist "%ROOT%backend\.env.example" (
     copy /y "%ROOT%backend\.env.example" "%ROOT%backend\.env" >nul
@@ -56,7 +64,15 @@ if not exist "%ROOT%backend\.env" (
   )
 )
 
-REM ---- 4. Seed the database if needed ----------------------------
+REM ---- 5. Frontend dependencies ----------------------------------
+if not exist "%ROOT%frontend\node_modules" (
+  echo   Installing frontend dependencies...
+  pushd "%ROOT%frontend"
+  call npm install --no-audit --no-fund
+  popd
+)
+
+REM ---- 6. Seed the database if needed ----------------------------
 if not exist "%ROOT%backend\rare3.db" (
   echo   Seeding the database...
   cd /d "%ROOT%backend"
@@ -64,50 +80,33 @@ if not exist "%ROOT%backend\rare3.db" (
   cd /d "%ROOT%"
 )
 
-REM ---- 5. Start backend (port 8000) ------------------------------
+REM ---- 7. Start backend (port 8000) ------------------------------
 echo.
-echo   Starting backend API on http://localhost:8000 ...
-start "Rare3 Backend" cmd /k "cd /d %ROOT%backend & %VPY% -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+echo   Starting backend on http://localhost:8000 ...
+start "Rare3 Backend" cmd /k "cd /d %ROOT%backend & %VPY% -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload"
 
-REM ---- 6. Wait for backend to start ------------------------------
+REM ---- 8. Start frontend (port 5173) -----------------------------
+echo   Starting frontend on http://localhost:5173 ...
+start "Rare3 Frontend" cmd /k "cd /d %ROOT%frontend & npm run dev"
+
+REM ---- 9. Wait for servers to start ------------------------------
 echo.
-echo   Waiting for backend to start...
+echo   Waiting for servers to start...
 timeout /t 5 /nobreak >nul
 
-REM ---- 7. Start ngrok tunnel -------------------------------------
-set "NGROK_DOMAIN=https://quench-preteen-catalyze.ngrok-free.dev"
-
-where ngrok >nul 2>&1
-if errorlevel 1 (
-  echo.
-  echo   [WARNING] ngrok not installed!
-  echo   Install from https://ngrok.com/download
-  echo   The GitHub Pages site needs this tunnel to connect to your API.
-) else (
-  echo.
-  echo   Starting ngrok tunnel to port 8000...
-  echo   This connects the GitHub Pages frontend to your local API.
-  start "Rare3 ngrok" cmd /k "ngrok http 8000 --url=%NGROK_DOMAIN%"
-  timeout /t 5 /nobreak >nul
-  echo   ngrok tunnel active at: %NGROK_DOMAIN%
-)
-
 echo.
 echo   ===========================================================
-echo     Rare3 is ready!
+echo     Rare3 is ready for local development!
 echo.
-echo     Your live site:
-echo       https://dhairyaozaa.github.io/rare3/
-echo.
-echo     Backend API (via ngrok):
-echo       %NGROK_DOMAIN%
-echo       %NGROK_DOMAIN%/docs  (API documentation)
-echo.
-echo     Local backend: http://localhost:8000
-echo     Admin login: admin@rare3.com / admin123
+echo     Frontend: http://localhost:5173
+echo     Backend:  http://localhost:8000
+echo     API docs: http://localhost:8000/docs
+echo     Admin:    admin@rare3.com / admin123
 echo   ===========================================================
 echo.
-echo   Keep this window open while using the site.
+echo   For production, deploy the backend to Render and update
+echo   the VITE_API_URL in .github/workflows/deploy.yml
+echo.
 echo   Close server windows or run stop.bat to stop.
 echo.
 pause

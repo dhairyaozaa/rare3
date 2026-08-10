@@ -30,6 +30,9 @@ class Settings(BaseSettings):
         # Live storefront deployed to GitHub Pages
         "https://dhairyaozaa.github.io",
         "https://dhairyaozaa.github.io/rare3",
+        # Local development (for testing)
+        "http://localhost:5173",
+        "http://localhost:3000",
     ]
 
     # ngrok tunnels (any subdomain of ngrok's free/public domains)

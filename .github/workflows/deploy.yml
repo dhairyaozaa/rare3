@@ -41,10 +41,10 @@ jobs:
         working-directory: frontend
         run: npm run build
         env:
-          # The API base URL for the deployed GitHub Pages site.
-          # This connects to the ngrok tunnel running on your local machine.
-          # Make sure start.bat is running with ngrok active!
-          VITE_API_URL: https://quench-preteen-catalyze.ngrok-free.dev/api/v1
+          # UPDATE THIS URL after deploying your backend!
+          # Replace YOUR_RENDER_URL with your actual Render deployment URL
+          # Example: VITE_API_URL: https://rare3-api.onrender.com/api/v1
+          VITE_API_URL: https://rare3-api.onrender.com/api/v1
 
       # GitHub Pages has no SPA rewrite: any deep link (e.g. /rare3/shop) would
       # 404. Serving index.html as 404.html makes the router take over instead.

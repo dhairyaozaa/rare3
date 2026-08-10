@@ -50,53 +50,65 @@ rare3/
 
 ## ⚡ Deployment Setup
 
-### How it works
+### Architecture
 
-The site is deployed to **GitHub Pages** at https://dhairyaozaa.github.io/rare3/
-The backend API runs locally and is exposed via **ngrok** tunnel.
+- **Frontend**: Deployed to **GitHub Pages** at https://dhairyaozaa.github.io/rare3/
+- **Backend**: Deployed to **Render** (free hosting) at a permanent URL
+- **Database**: SQLite (stored on Render's disk)
 
-### Starting the backend
+### Deploy the Backend to Render
 
-Just **double-click `start.bat`** in the project root — no manual commands needed. It will:
+1. **Create a Render account** at https://render.com
+2. **Connect your GitHub repository**
+3. **Create a new Web Service**:
+   - Select your repository
+   - Set **Runtime** to Python
+   - Set **Build Command**: `pip install -r backend/requirements.txt`
+   - Set **Start Command**: `cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+   - Set **Environment Variables**:
+     - `ENVIRONMENT` = `production`
+     - `SECRET_KEY` = (generate a strong random key)
+     - `DATABASE_URL` = `sqlite:///./rare3.db`
+4. **Deploy** and note your service URL (e.g., `https://rare3-api.onrender.com`)
 
-1. Check Python is installed
-2. Create the backend virtual environment and install dependencies (first run only)
-3. Create `backend\.env` and seed the database if missing
-4. Start the backend API (port 8000)
-5. If **ngrok** is installed, start a tunnel to the API on your account's static domain
-6. The GitHub Pages site at https://dhairyaozaa.github.io/rare3/ will now work!
+### Update the Frontend to Connect to Your Backend
 
-> **Important:** The ngrok domain in `start.bat` must match the `VITE_API_URL` in `.github/workflows/deploy.yml`
+1. Open `.github/workflows/deploy.yml`
+2. Update `VITE_API_URL` with your Render URL:
+   ```yaml
+   VITE_API_URL: https://your-service-name.onrender.com/api/v1
+   ```
+3. Commit and push to trigger a new deployment
 
-### Stopping the backend
+### Local Development
 
-Double-click **`stop.bat`** to stop the backend and ngrok tunnel.
+Double-click **`start.bat`** to run both frontend and backend locally:
+- Frontend: http://localhost:5173
+- Backend: http://localhost:8000
+- API docs: http://localhost:8000/docs
 
-### Live site
-
-Once `start.bat` is running with ngrok active:
-- **Storefront**: https://dhairyaozaa.github.io/rare3/
-- **API docs**: https://quench-preteen-catalyze.ngrok-free.dev/docs
-- **Admin login**: admin@rare3.com / admin123
+Double-click **`stop.bat`** to stop all servers.
 
 ## 🚀 Quick start
 
-### 1. Backend (required)
+### 1. Local Development
+
+Just run `start.bat` on Windows — it handles everything automatically:
 
 ```bash
+# Or manually:
 cd backend
-python -m venv .venv && source .venv/Scripts/activate   # Windows; or .venv/bin/activate
+python -m venv .venv && source .venv/Scripts/activate
 pip install -r requirements.txt
-python -m app.seed            # creates SQLite db, tables, admin & demo users
+python -m app.seed
 uvicorn app.main:app --reload --port 8000
 ```
-
-Or just run `start.bat` on Windows — it handles everything automatically.
 
 ### 2. Access the site
 
 - **Live site**: https://dhairyaozaa.github.io/rare3/
-- **API docs**: http://localhost:8000/docs (or via ngrok)
+- **Local frontend**: http://localhost:5173
+- **Local API docs**: http://localhost:8000/docs
 - **Admin**: https://dhairyaozaa.github.io/rare3/admin
 - **Seeded admin**: `admin@rare3.com` / `admin123`
 
