@@ -112,8 +112,9 @@ export const uploadsApi = {
   image: (file: File, folder = "products") => {
     const form = new FormData();
     form.append("file", file);
-    form.append("folder", folder);
-    return client.post<{ url: string }>("/uploads/image", form).then((r) => r.data);
+    // folder is a query parameter on the backend (not a multipart field), so it
+    // is sent via axios params instead of appended to the FormData body.
+    return client.post<{ url: string }>("/uploads/image", form, { params: { folder } }).then((r) => r.data);
   },
 };
 

@@ -64,7 +64,11 @@ const client = axios.create({
   baseURL: API_BASE,
   withCredentials: true,
   headers: {
-    "Content-Type": "application/json",
+    // NOTE: do NOT set a global "Content-Type" here. If it is pinned to
+    // application/json, axios's transformRequest converts FormData uploads
+    // into JSON ({"file":{},"folder":"products"}) and the API rejects them
+    // with 422 "Field required". axios picks the right content type per
+    // request: application/json for JSON bodies, multipart/form-data for FormData.
     // ngrok free tier serves an HTML interstitial (no CORS headers) for browser-like
     // requests unless this header is present — required for the GitHub Pages storefront.
     "ngrok-skip-browser-warning": "true",
