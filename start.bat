@@ -91,7 +91,7 @@ REM ---- 7. Download cloudflared if not installed ------------------
 set "CF=%ROOT%cloudflared.exe"
 if not exist "%CF%" (
   echo.
-  echo   Downloading cloudflared (first time only)...
+  echo   Downloading cloudflared - first time only...
   echo   This is ~55 MB and can take 1-3 minutes on a slow connection.
   echo   A progress bar is shown below - please wait...
   echo.
@@ -106,9 +106,9 @@ if not exist "%CF%" (
     exit /b 1
   )
   for %%A in ("%CF%") do if %%~zA LSS 1000000 (
-    echo   [ERROR] The download looks incomplete (file too small).
+    echo   [ERROR] The download looks incomplete - file too small.
     del "%CF%" >nul 2>&1
-    echo   Please download cloudflared.exe manually (see instructions above) and retry.
+    echo   Please download cloudflared.exe manually - see instructions above and retry.
     pause
     exit /b 1
   )

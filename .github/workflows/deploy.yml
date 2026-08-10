@@ -40,9 +40,11 @@ jobs:
         working-directory: frontend
         run: npm run build
         env:
-          # start.bat updates this URL automatically with your current
-          # Cloudflare Tunnel URL. Just run start.bat, then commit & push.
-          VITE_API_URL: https://caps-losses-recognize-routing.trycloudflare.com/api/v1
+          # Backend URL baked into the GitHub Pages build.
+          # Currently the local dev backend (matches the Vite proxy target).
+          # start.bat will overwrite this with your current Cloudflare Tunnel
+          # URL when you run it and answer "y" to deploy.
+          VITE_API_URL: https://ocean-reproduce-producers-wanna.trycloudflare.com/api/v1
 
       # GitHub Pages has no SPA rewrite: any deep link would 404.
       # Serving index.html as 404.html makes the router take over instead.
