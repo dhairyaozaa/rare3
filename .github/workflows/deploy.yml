@@ -44,7 +44,7 @@ jobs:
           # Currently the local dev backend (matches the Vite proxy target).
           # start.bat will overwrite this with your current Cloudflare Tunnel
           # URL when you run it and answer "y" to deploy.
-          VITE_API_URL: https://added-cod-sheer-assess.trycloudflare.com/api/v1
+          VITE_API_URL: https://toll-arc-bay-interface.trycloudflare.com/api/v1
 
       # GitHub Pages has no SPA rewrite: any deep link would 404.
       # Serving index.html as 404.html makes the router take over instead.
